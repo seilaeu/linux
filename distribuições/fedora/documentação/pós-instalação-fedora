@@ -89,3 +89,7 @@ sudo systemctl mask NetworkManager-wait-online.service
 Pacotes de programação:
 
 $ sudo dnf install binutils gcc make patch libgomp glibc-headers glibc-devel kernel-headers kernel-devel dkms
+
+Instalar o preload:
+
+$ sudo dnf copr enable kylegospo/preload -y && sudo dnf install preload -y && sudo systemctl enable --now preload
