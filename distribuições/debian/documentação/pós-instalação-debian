@@ -69,3 +69,9 @@ $ instalar firefox
 
 $ desinstalar $(questionar evolut)
 $ desinstalar alsa-utils alsa-ucm-conf alsa-topology-conf
+
+Manter 3 versões do kernel:
+
+$ ediroot /etc/apt/apt.conf.d/01keep-kernels
+
+APT::Get::AutomaticRemove::KernelsCount "3";
