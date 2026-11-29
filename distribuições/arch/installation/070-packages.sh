@@ -61,7 +61,7 @@ echo
 echo
 echo
 
-echo " Instalar o firefox, o protonvpn e o youtube-dl"
+echo " Instalar o firefox, o protonvpn, o google-chrome e o youtube-dl"
 
 echo
 echo
@@ -73,7 +73,7 @@ echo
 echo
 echo
 
-yay -S youtube-dl --needed
+yay -S google-chrome youtube-dl --needed
 
 echo
 echo

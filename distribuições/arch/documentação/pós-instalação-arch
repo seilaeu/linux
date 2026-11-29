@@ -126,7 +126,7 @@ $ sudo groupadd $USER
 
 $ sudo chown -R $USER:$USER /home/$USER
 
-$ sudo chown -R $USER:$USER /media/dados
+$ sudo chown -R $USER:$USER /mnt/dados
 
 
 fstrim:
@@ -194,21 +194,21 @@ Before=shutdown.target
 
 [Service]
 ExecStart=/bin/true
-ExecStop=/media/dados/linux/scripts/limpar-cache-seilaeu.sh
+ExecStop=/mnt/dados/linux/scripts/limpar-cache-seilaeu.sh
 
 [Install]
 WantedBy=default.target
 
 $ systemctl --user enable limpar-cache-seilaeu.service
 
-$ nano /media/dados/linux/scripts/limpar-cache-seilaeu.sh
+$ nano /mnt/dados/linux/scripts/limpar-cache-seilaeu.sh
 
 #!/bin/bash
 
 rm -rf /home/seilaeu/.cache/*
 mkdir /home/seilaeu/.cache/thumbnails/
 rm -rf /home/seilaeu/.local/share/Trash/*
-rm -rf /media/dados/.Trash-*
+rm -rf /mnt/dados/.Trash-*
 
 
 Limpar a cache do utilizador root no desligamento ou no reinício do sistema
@@ -220,14 +220,14 @@ Before=shutdown.target
 
 [Service]
 ExecStart=/bin/true
-ExecStop=/media/dados/linux/scripts/limpar-cache-root.sh
+ExecStop=/mnt/dados/linux/scripts/limpar-cache-root.sh
 
 [Install]
 WantedBy=default.target
 
 $ sudo systemctl enable limpar-cache-root.service
 
-$ nano /media/dados/linux/scripts/limpar-cache-root.sh
+$ nano /mnt/dados/linux/scripts/limpar-cache-root.sh
 #!/bin/bash
 
 sudo bash -c "rm -rf /root/.cache/*"
