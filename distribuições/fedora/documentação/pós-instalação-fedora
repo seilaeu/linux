@@ -1,6 +1,6 @@
 bash:
 
-Ver o ficheiro bashrc-fedora
+Ver o ficheiro bashrc-seilaeu-fedora
 
 
 Nome do anfitrião:
@@ -64,7 +64,7 @@ export FREETYPE_PROPERTIES="truetype:interpreter-version=35"
 => Tipo de letra da Microsoft
 
 
-NumLock no arranque:
+NumLock no arranque: Já não funciona o gestor já não é o sddm a solução passa pela configuração do plasmalogin
 
 $ sudo nano /var/lib/sddm/.config/kcminputrc
 
