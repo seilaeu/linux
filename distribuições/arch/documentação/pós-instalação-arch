@@ -1,6 +1,6 @@
 bash:
 
-Ver o ficheiro bashrc-arch
+Ver o ficheiro bashrc-seilaeu-arch
 
 
 yay:
@@ -12,8 +12,8 @@ pacman:
 
 $ ediroot /etc/pacman.conf
 Color
-ParallelDownloads = 1000
 CheckSpace
+ParallelDownloads = 2000
 
 
 actualizar o sistema:
@@ -52,6 +52,10 @@ Editar as definições do plasma, Aparência=> Cursores
 
 $ ediroot /etc/sddm.conf
 
+ou
+
+$ ediroot /etc/sddm.conf.d/kde_settings.conf
+
 CursorTheme=Oxygen 10 Blue
 
 $ ediroot /usr/share/icons/default/index.theme
@@ -75,9 +79,9 @@ $ sudo timedatectl set-ntp true
 
 No Plasma:
 
-=> Clicar na hora com o botão direito do rato
-=> Acertar a data e hora...
-=> Configurar a data e hora automaticamente
+=> Definições do Sistema
+=> Data e Hora
+=> Definir data e hora automaticamente
 
 $ sudo timedatectl
 
@@ -111,7 +115,7 @@ core dump:
 
 Utilizam muito espaço no disco rigí­do por esse motivo desactivamo-los
 
-$ sudo nano /etc/systemd/coredump.conf
+$ ediroot /etc/systemd/coredump.conf
 Storage=none
 
 $ sudo systemctl daemon-reload
@@ -163,17 +167,15 @@ kernel.printk = 3 3 3 3
 
 ZRAM:
 
-$ ediroot ediroot /etc/mkinitcpio.conf
-MODULES=(zram)
-
-$ sudo mkinitcpio -P
+$ ediroot /etc/modules-load.d/zram.conf
+zram
 
 $ ediroot /etc/udev/rules.d/99-zram.rules
-ACTION=="add", KERNEL=="zram0", ATTR{comp_algorithm}="zstd", ATTR{disksize}="3787M", RUN="/usr/bin/mkswap -U clear /dev/%k", TAG+="systemd"
+ACTION=="add", KERNEL=="zram0", ATTR{initstate}=="0", ATTR{comp_algorithm}="zstd", ATTR{disksize}="8G", TAG+="systemd"
 
 $ ediroot /etc/fstab
 # zram
-/dev/zram0 none swap defaults,pri=100 0 0
+/dev/zram0 none swap defaults,discard,pri=100,x-systemd.makefs 0 0
 
 Fonte: https://wiki.archlinux.org/title/Zram
 
