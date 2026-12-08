@@ -22,7 +22,7 @@ echo
 echo
 echo
 
-sudo pacman -S pipewire wireplumber pipewire-pulse plasma-pa pulsemixer vlc \
+sudo pacman -S pipewire wireplumber pipewire-pulse plasma-pa pulsemixer vlc vlc-plugin-srt vlc-plugin-freetype \
 gst-plugins-good gst-plugins-bad gst-plugins-ugly --needed
 
 systemctl --user enable --now pipewire pipewire-pulse wireplumber
@@ -85,7 +85,7 @@ echo
 echo
 echo
 
-sudo pacman -S bash-completion ncdu usbutils tree man-db reflector rsync plocate --needed
+sudo pacman -S bash-completion ncdu usbutils tree man-db reflector rsync plocate dosfstools ntfsprogs --needed
 
 echo
 echo
