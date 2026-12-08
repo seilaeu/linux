@@ -1,0 +1,8 @@
+mkdir -p ~/.config/systemd/user/plasma-plasmashell.service.d
+cat << 'EOF' > ~/.config/systemd/user/plasma-plasmashell.service.d/override.conf
+[Service]
+Environment="QT_QUICK_BACKEND=software"
+EOF
+
+systemctl --user daemon-reload
+systemctl --user restart plasma-plasmashell

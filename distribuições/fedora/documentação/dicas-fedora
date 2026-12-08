@@ -12,7 +12,7 @@ $ sudo mount /dev/sdaX /media/fedora
 $ sudo tar cjvf fedora-20-`date +"%Y.%m.%d"`.tar.bz2 -X /media/dados/linux/distribuições/fedora/documentação/fedora.exclusões  /media/fedora
 
 
-=> Restaurar a cópiade segurança do sistema:
+=> Restaura a cópiade segurança do sistema:
 
 $ tar -xjvpf Fedora-19*.tar.bz2 -C /directorio/de/destino
 

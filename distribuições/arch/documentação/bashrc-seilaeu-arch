@@ -72,7 +72,7 @@ alias rm="rm -iv"
 alias youtube-dl-mp3='youtube-dl --extract-audio --audio-format mp3 --audio-quality 0'
 
 # GRUB
-alias grub-instalar='sudo /usr/sbin/grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=arch'
+alias grub-instalar='sudo /usr/sbin/grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=Arch'
 alias grub-actualizar='sudo grub-mkconfig -o /boot/grub/grub.cfg'
 
 alias chroot-fedora="sudo mount /dev/nvme0n1p6 /mnt/fedora && sudo mount -t proc none /mnt/fedora/proc && sudo mount --rbind /sys /mnt/fedora/sys && sudo mount --rbind /dev /mnt/fedora/dev && sudo chroot /mnt/fedora"

@@ -10,7 +10,7 @@ $ sudo hostnamectl set-hostname fedora
 
 Inspeccionar repositórios instalados:
 
-$ ls /etc/yum.repos.d/
+$ ls /usr/share/dnf5/repos.d/
 
 
 Configurar o dnf:
