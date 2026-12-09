@@ -23,4 +23,4 @@ size="$(stat -c %s "$iso")"
 echo "Verificando $size bytes..."
 sudo cmp -n $size "$iso" "$dev"
 
-if [ $? -eq 0 ]; then echo "O ficheiro ISO e a pen e o são idênticos"; fi
+if [ $? -eq 0 ]; then echo "O ficheiro ISO e a pen são idênticos"; fi
