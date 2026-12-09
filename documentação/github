@@ -17,7 +17,6 @@ $ git push -u origin main
 
 Sincronizar o repositório do github.com com o do computador
 
-$ cd /caminho/para/a/pasta
 $ git pull
 $ git status
 $ git add --all
