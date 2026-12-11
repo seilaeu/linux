@@ -5,6 +5,8 @@
 # If not running interactively, don't do anything
 [[ $- != *i* ]] && return
 
+# PS1='[\u@\h \W]\$ '
+
 PS1='\[\e[1;94m\]\u\[\033[1;37m\]@\[\e[1;94m\]\h\[\033[01;34m\] \w\[\033[0;00m\] \$ '
 
 # append to the history file, don't overwrite it
@@ -72,7 +74,7 @@ alias rm="rm -iv"
 alias youtube-dl-mp3='youtube-dl --extract-audio --audio-format mp3 --audio-quality 0'
 
 # GRUB
-alias grub-instalar='sudo /usr/sbin/grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=Arch'
+alias grub-instalar='sudo /usr/sbin/grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=Arch --modules="tpm" --disable-shim-lock && echo "" && echo "" && echo -e "\e[30;43mUrgente: É necessário reassinar o ficheiro grubx64.efi com o comando "sudo sbctl sign -s /boot/efi/EFI/arch/grubx64.efi"\e[0m" && echo""'
 alias grub-actualizar='sudo grub-mkconfig -o /boot/grub/grub.cfg'
 
 alias chroot-fedora="sudo mount /dev/nvme0n1p6 /mnt/fedora && sudo mount -t proc none /mnt/fedora/proc && sudo mount --rbind /sys /mnt/fedora/sys && sudo mount --rbind /dev /mnt/fedora/dev && sudo chroot /mnt/fedora"

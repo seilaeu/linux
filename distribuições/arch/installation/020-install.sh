@@ -38,7 +38,7 @@ echo
 echo
 echo
 
-pacstrap -Ki /mnt/ base linux linux-firmware intel-ucode sudo nano
+pacstrap -Ki /mnt/ base linux linux-firmware sudo nano
 
 echo
 echo

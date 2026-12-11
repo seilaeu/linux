@@ -178,13 +178,13 @@ echo
 echo
 echo
 
-pacman -S grub efibootmgr --needed
+pacman -S grub efibootmgr sbctl --needed
 
 echo
 echo
 echo 
 
-grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=Arch
+sudo /usr/sbin/grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=Arch --modules=\"tpm\" --disable-shim-lock && echo \"\" && echo \"\" && echo -e '\e[30;43mUrgente: É necessário reassinar o ficheiro grubx64.efi com o comando \"sudo sbctl sign -s /boot/efi/EFI/arch/grubx64.efi\" \e[0m' && echo \"\"
 
 echo
 echo
