@@ -184,13 +184,50 @@ echo
 echo
 echo 
 
-sudo /usr/sbin/grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=Arch --modules=\"tpm\" --disable-shim-lock && echo \"\" && echo \"\" && echo -e '\e[30;43mUrgente: É necessário reassinar o ficheiro grubx64.efi com o comando \"sudo sbctl sign -s /boot/efi/EFI/arch/grubx64.efi\" \e[0m' && echo \"\"
+/usr/sbin/grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=Arch --modules=\"tpm\" --disable-shim-lock && echo \"\" && echo \"\" && echo -e '\e[30;43mUrgente: É necessário reassinar o ficheiro grubx64.efi com o comando \"sudo sbctl sign -s /boot/efi/EFI/arch/grubx64.efi\" \e[0m' && echo \"\"
 
 echo
 echo
 echo
 
 grub-mkconfig -o /boot/grub/grub.cfg
+
+echo
+echo
+echo
+
+sbctl status 
+
+echo
+echo
+echo
+
+sleep 7
+
+echo
+echo
+echo
+
+sbctl create-keys 
+
+echo
+echo
+echo
+
+sbctl enroll-keys -m -f 
+
+echo
+echo
+echo
+
+sbctl sign -s /boot/efi/EFI/arch/grubx64.efi
+sbctl sign -s /boot/vmlinuz-linux
+
+echo
+echo
+echo
+
+sbctl list-files
 
 echo
 echo
