@@ -1,0 +1,95 @@
+bash:
+
+Ver o ficheiro bashrc-seilaeu-fedora
+
+
+Nome do anfitrião:
+
+$ sudo hostnamectl set-hostname fedora
+
+
+Inspeccionar repositórios instalados:
+
+$ ls /usr/share/dnf5/repos.d/
+
+
+Configurar o dnf:
+
+$ sudo nano /etc/dnf/dnf.conf
+
+[main]
+
+max_parallel_downloads=20
+defaultyes=True
+deltarpm=False
+installonly_limit=3
+
+
+=> Adicionar o repositório RPM Fusion
+
+
+Desinstalações de pacotes:
+
+$ desinstalar im-chooser qt5-qdbusviewer kaddressbook kmail kontact korganizer libreoffice-draw \
+libreoffice-impress libreoffice-math kolourpaint konversation krdc krfb plasma-welcome kcharselect kmag \
+kmousetool kmouth kmahjongg kmines kpat anaconda ImageMagick qemu-guest-agent* khelpcenter cups \
+bolt colord anaconda-core anaconda-gui anaconda-install-env-deps cups-client cups-pk-helper flatpak-kcm \
+flatpak-libs aajohan-comfortaa-fonts gnome-keyring-pam
+
+
+$ actualizar-fedora.sh
+
+
+Instalações de pacotes:
+
+$ instalar kate ktorrent kmymoney kompare vlc unrar xkill git-core ncdu plocate
+
+
+Tipo de letra dejavu, bitstream vera e pacote de idioma português do libreoffice:
+
+$ instalar dejavu-sans-fonts dejavu-sans-mono-fonts dejavu-serif-fonts bitstream-vera-fonts-all libreoffice-langpack-pt-PT
+
+
+Letra mais fina:
+
+$ sudo nano /etc/profile.d/freetype2.sh
+
+export FREETYPE_PROPERTIES="truetype:interpreter-version=35"
+
+
+=> Proton VPN
+
+=> MEGASync
+
+=> Tipo de letra da Microsoft
+
+
+NumLock no arranque: Já não funciona o gestor já não é o sddm a solução passa pela configuração do plasmalogin
+
+$ sudo nano /var/lib/sddm/.config/kcminputrc
+
+[Keyboard]
+NumLock=0
+
+
+Impedir que uma janela de autenticação se abra quando executamos git push origin main:
+
+$ desinstalar openssh-askpass ksshaskpass
+
+$ nano ~/.bashrc
+
+unset SSH_ASKPASS
+
+
+Remover serviços systemd:
+
+sudo systemctl mask NetworkManager-wait-online.service
+
+
+Pacotes de programação:
+
+$ sudo dnf install binutils gcc make patch libgomp glibc-headers glibc-devel kernel-headers kernel-devel dkms
+
+Instalar o preload:
+
+$ sudo dnf copr enable kylegospo/preload -y && sudo dnf install preload -y && sudo systemctl enable --now preload

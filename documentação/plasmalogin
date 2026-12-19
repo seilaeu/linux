@@ -1,0 +1,4 @@
+Teclado português:
+
+$ sudo localectl set-x11-keymap pt
+$ sudo localectl set-keymap --no-convert pt-latin9

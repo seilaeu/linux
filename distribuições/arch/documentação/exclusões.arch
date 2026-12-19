@@ -1,0 +1,24 @@
+# Backup destination (CRITICAL: Prevents infinite loop)
+/mnt/dados/backup/*
+
+# Virtual & temporary filesystems (omit if backing up from plain chroot)
+
+/dev/*
+/proc/*
+/sys/*
+/tmp/*
+/run/*
+/mnt/*
+/media/*
+/lost+found
+
+# System & package caches (saves significant space)
+/var/cache/pacman/pkg/*
+/var/tmp/*
+/var/log/*
+
+# User caches & heavy non-essential data
+/home/seilaeu/.cache/*
+/home/seilaeu/.local/share/Trash/*
+/home/seilaeu/.local/share/Steam/*
+

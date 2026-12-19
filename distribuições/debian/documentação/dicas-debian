@@ -1,0 +1,25 @@
+Reconstruir a initramfs:
+
+$ sudo update-initramfs -c -k <versão_do_kernel>
+
+
+Pacotes de programação:
+
+$ instalar build-essential autoconf
+
+
+Fuso horário:
+
+$ sudo dpkg-reconfigure tzdata
+
+$ sudo dpkg-reconfigure locales
+
+
+Listar pacotes que não tenham sido instalados a partir do repositório testing:
+
+$ aptitude search -F "%p %V %v" "?narrow(?installed,?not(?archive(testing)))"
+
+
+Listar pacotes instalados com a versão dos mesmos:
+
+$ dpkg-query -W -f '${status} ${package} ${version}\n' | sed -n 's/^install ok installed //p'

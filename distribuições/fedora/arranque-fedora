@@ -1,0 +1,46 @@
+seilaeu@fedora:~$ systemd-analyze 
+Startup finished in 12.160s (firmware) + 4.734s (loader) + 1.968s (kernel) + 4.441s (initrd) + 2.720s (userspace) = 26.024s 
+graphical.target reached after 2.719s in userspace.
+seilaeu@fedora:~$ systemd-analyze blame |head -15
+4.948s sys-module-fuse.device
+4.844s dev-disk-by\x2did-ata\x2dSamsung_SSD_850_EVO_250GB_S2R6NB0JB49962X\x2dpart1.device
+4.844s dev-disk-by\x2dpath-pci\x2d0000:16:00.1\x2data\x2d6.0\x2dpart-by\x2dpartuuid-210bc540\x2d7c18\x2d45c2\x2d9d9f\x2db0b156e1c039.device
+4.844s dev-disk-by\x2dpath-pci\x2d0000:16:00.1\x2data\x2d6.0\x2dpart-by\x2dpartnum-1.device
+4.844s dev-disk-by\x2dpath-pci\x2d0000:16:00.1\x2data\x2d6.0\x2dpart-by\x2dlabel-dados.device
+4.844s dev-disk-by\x2ddiskseq-1\x2dpart1.device
+4.844s dev-disk-by\x2dpath-pci\x2d0000:16:00.1\x2data\x2d6.0\x2dpart1.device
+4.844s dev-disk-by\x2dpath-pci\x2d0000:16:00.1\x2data\x2d6\x2dpart1.device
+4.844s dev-disk-by\x2dlabel-dados.device
+4.844s dev-disk-by\x2did-wwn\x2d0x5002538d427576ff\x2dpart1.device
+4.844s dev-disk-by\x2duuid-509e6a5a\x2dc7c1\x2d4905\x2d8ee3\x2d6239422b3652.device
+4.844s dev-sda1.device
+4.844s dev-disk-by\x2dpath-pci\x2d0000:16:00.1\x2data\x2d6.0\x2dpart-by\x2duuid-509e6a5a\x2dc7c1\x2d4905\x2d8ee3\x2d6239422b3652.device
+4.844s sys-devices-pci0000:00-0000:00:02.1-0000:16:00.1-ata6-host5-target5:0:0-5:0:0:0-block-sda-sda1.device
+4.844s dev-disk-by\x2dpartuuid-210bc540\x2d7c18\x2d45c2\x2d9d9f\x2db0b156e1c039.device
+seilaeu@fedora:~$ systemd-analyze critical-chain
+The time when unit became active or started is printed after the "@" character.
+The time the unit took to start is printed after the "+" character.
+
+graphical.target @2.719s
+└─plasmalogin.service @2.697s +22ms
+  └─plymouth-quit.service @2.669s +24ms
+    └─systemd-user-sessions.service @2.651s +13ms
+      └─remote-fs.target @2.649s
+        └─remote-fs-pre.target @2.649s
+          └─nfs-client.target @2.649s
+            └─gssproxy.service @2.174s +39ms
+              └─network.target @2.173s
+                └─NetworkManager.service @1.795s +377ms
+                  └─network-pre.target @1.794s
+                    └─firewalld.service @1.794s
+                      └─basic.target @1.775s
+                        └─dbus-broker.service @1.735s +39ms
+                          └─dbus.socket @1.727s +540us
+                            └─sysinit.target @1.726s
+                              └─systemd-update-utmp.service @1.711s +14ms
+                                └─auditd.service @1.693s +16ms
+                                  └─systemd-tmpfiles-setup.service @1.620s +70ms
+                                    └─local-fs.target @1.607s
+                                      └─boot-efi.mount @1.565s +41ms
+                                        └─systemd-fsck@dev-disk-by\x2duuid-EA46\x2d7018.service @903ms +48ms
+                                          └─dev-disk-by\x2duuid-EA46\x2d7018.device
