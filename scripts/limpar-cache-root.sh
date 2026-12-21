@@ -1,3 +1,7 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-sudo bash -c "rm -rf /root/.cache/*"
+# Verifica se a diretoria existe antes de tentar limpar
+if [ -d "/root/.cache" ]; then
+    rm -rf /root/.cache/*
+    rm -rf /root/.cache/.[!.]*
+fi

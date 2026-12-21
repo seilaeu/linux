@@ -190,56 +190,83 @@ HOOKS=(...keyboard sd-vconsole block...)
 Limpar a cache do utilizador seilaeu no desligamento ou no reinício do sistema
 
 $ ediroot /etc/systemd/user/limpar-cache-seilaeu.service
+
 [Unit]
-Description=Limpar cache do utilizador seilaeu
-Before=shutdown.target
+Description=Limpar cache e lixo do utilizador seilaeu ao desligar/reiniciar
+DefaultDependencies=no
+RequiresMountsFor=/mnt/dados
+After=mnt-dados.mount
+Before=shutdown.target reboot.target halt.target umount.target
 
 [Service]
-ExecStart=/bin/true
-ExecStop=/mnt/dados/linux/scripts/limpar-cache-seilaeu.sh
+Type=oneshot
+RemainAfterExit=yes
+User=seilaeu
+Group=seilaeu
+ExecStop=/bin/bash /mnt/dados/linux/script
 
 [Install]
-WantedBy=default.target
+WantedBy=multi-user.target
 
+
+$ sudo systemctl daemon-reload
 $ systemctl --user enable limpar-cache-seilaeu.service
 
 $ nano /mnt/dados/linux/scripts/limpar-cache-seilaeu.sh
 
 #!/bin/bash
 
-rm -rf /home/seilaeu/.cache/*
-mkdir /home/seilaeu/.cache/thumbnails/
-rm -rf /home/seilaeu/.local/share/Trash/*
-rm -rf /mnt/dados/.Trash-*
+# Limpar cache (incluindo ficheiros ocultos, mantendo a pasta principal)
+find /home/seilaeu/.cache/ -mindepth 1 -delete 2>/dev/null
+
+# Limpar o lixo do utilizador
+find /home/seilaeu/.local/share/Trash/ -mindepth 1 -delete 2>/dev/null
+
+# Limpar o lixo da partição de dados (se existir)
+rm -rf /mnt/dados/.Trash-* 2>/dev/null
+
+$ sudo systemctl daemon-reload
+$ sudo systemctl enable --now limpar-cache-seilaeu.service
 
 
-Limpar a cache do utilizador root no desligamento ou no reinício do sistema
+Limpar a cache do utilizador root no desligamento e no reinício do sistema
 
 $ ediroot /etc/systemd/system/limpar-cache-root.service
+
 [Unit]
-Description=Limpar sistema
-Before=shutdown.target
+Description=Limpar a cache do utilizador root antes de desmontar /mnt/dados
+DefaultDependencies=no
+Requires=mnt-dados.mount
+After=mnt-dados.mount
+Before=shutdown.target reboot.target halt.target poweroff.target
 
 [Service]
+Type=oneshot
+RemainAfterExit=yes
 ExecStart=/bin/true
-ExecStop=/mnt/dados/linux/scripts/limpar-cache-root.sh
+ExecStop=/bin/bash /mnt/dados/linux/scripts/limpar-cache-root.sh
 
 [Install]
-WantedBy=default.target
+WantedBy=multi-user.target
 
+#!/usr/bin/env bash
+
+# Verifica se a diretoria existe antes de tentar limpar
+if [ -d "/root/.cache" ]; then
+    rm -rf /root/.cache/*
+    rm -rf /root/.cache/.[!.]*
+fi
+
+$ sudo systemctl daemon-reload
 $ sudo systemctl enable limpar-cache-root.service
 
 $ nano /mnt/dados/linux/scripts/limpar-cache-root.sh
-#!/bin/bash
-
-sudo bash -c "rm -rf /root/.cache/*"
 
 
 Portal kde nas aplicações gtk, como por exemplo firefox:
 
 Firefox => about:config => Definir widget.use-xdg-desktop-portal.file-picker para 1
 Firefox => about:config => Definir widget.use-xdg-desktop-portal.mime-handler para 1
-
 
 Definir o dolphin como gestor de ficheiros padrão:
 
