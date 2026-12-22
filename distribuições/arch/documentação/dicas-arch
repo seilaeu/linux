@@ -24,3 +24,12 @@ $ yay -S - < pacotes-instalados-explicitamente
 Fontes nítidas no menu do kde plasma e barra de tarefas:
 
 $ sudo bash -c "echo QML_DISABLE_DISTANCEFIELD=1 >> /etc/environment"
+
+Impedir a demora do arranque por causa do teclado mars gaming:
+
+$ sudo nano /etc/default/grub
+
+adicionar a linha "usbhid.quirks=0x2a7a:0x9027:0x00000028" em GRUB_CMDLINE_LINUX_DEFAULT
+
+$ sudo grub-mkconfig -o /boot/grub/grub.cfg
+
