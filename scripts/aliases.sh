@@ -1,5 +1,5 @@
-alias ligações-quebradas-procurar="echo && sudo find / \( -path '/proc' -o -path '/run' -o -path '/sys' \) -prune -o -xtype l -print && echo"
-alias ligações-quebradas-remover="echo && sudo find / \( -path '/proc' -o -path '/run' -o -path '/sys' \) -prune -o -xtype l -exec sudo rm -vf {} + && echo"
+alias ligações-quebradas-procurar="echo && sudo find / \( -path '/proc' -o -path '/run' -o -path '/sys' -o -path '/home/seilaeu/.config/mozilla/firefox/oqhsovrf.default-release/lock' \) -prune -o -xtype l -print && echo"
+alias ligações-quebradas-remover="echo && sudo find / \( -path '/proc' -o -path '/run' -o -path '/sys' -o -path '/home/seilaeu/.config/mozilla/firefox/oqhsovrf.default-release/lock' \) -prune -o -xtype l -exec sudo rm -vf {} + && echo"
 alias directorias-tamanho-crescente="du -h --max-depth=1 | sort -h"
 alias directorias-tamanho-decrescente="du -h --max-depth=1 | sort -rh"
 alias ficheiros-tamanho-crescente="ls -sh | sort -h"
