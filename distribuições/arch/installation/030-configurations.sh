@@ -140,7 +140,7 @@ echo
 
 echo "Adicionar utilizador seilaeu"
 
-useradd -m -g users -G wheel -s /bin/bash seilaeu
+useradd -m -U -G wheel -s /bin/bash seilaeu
 
 echo
 echo

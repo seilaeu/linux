@@ -33,3 +33,55 @@ adicionar a linha "usbhid.quirks=0x2a7a:0x9027:0x00000028" em GRUB_CMDLINE_LINUX
 
 $ sudo grub-mkconfig -o /boot/grub/grub.cfg
 
+Criar cópia de segurança do sistema com o comando tar:
+
+Entrar noutro sistema linux ou num live-cd
+
+$ sudo mkdir -p /mnt/arch /mnt/dados/
+$ sudo mount /dev/nvme0n1pX /mnt/arch
+$ sudo mount /dev/sdaY /mnt/dados/
+$ sudo mkdir /mnt/dados/backup
+
+Entrar na pasta do sistema montado e executar o comando:
+
+$ cd /mnt/arch
+$ tar --acls --xattrs -cpvaf /mnt/dados/linux/backup/arch-backup-$(date +%Y-%m-%d).tar.zst \
+    --exclude="./dev/*" \
+    --exclude="./proc/*" \
+    --exclude="./sys/*" \
+    --exclude="./tmp/*" \
+    --exclude="./run/*" \
+    --exclude="./mnt/*" \
+    --exclude="./media/*" \
+    --exclude="./lost+found" \
+    --exclude="./var/cache/pacman/pkg/*" \
+    .
+
+
+Testar a compressão:
+$ zstd -tv nome_do_ficheiro.zst
+
+Testar o conteúdo apenas com saída de erros:
+$ tar --zstd -tvf nome_do_ficheiro.tar.zst > /dev/null
+
+Testar o conteúdo com saída total:
+$ tar --zstd -tvf nome_do_ficheiro.tar.zst
+
+Restaurar cópia de segurança do sistema:
+
+$ mount /dev/nvme0n1pX /mnt/arch
+
+$ tar --acls --xattrs-include=* -xpaf /mnt/dados/backup/arch-full-backup-DATA.tar.zst -C /mnt/arch
+
+
+Em caso de alteração da partição raí­z, editar o ficheiro /etc/fstab e alterar a identidade da mesma.
+
+Restaurar o grub:
+
+$ mount -t proc none /mnt/arch/proc
+$ mount --rbind /dev /mnt/arch/dev
+$ mount --rbind /sys /mnt/arch/sys
+$ SHELL=/bin/bash
+$ chroot /mnt/arch
+$ sudo /usr/sbin/grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=Arch
+$ sudo grub2-mkconfig -o /boot/grub2/grug.cfg

@@ -23,16 +23,6 @@ HISTFILESIZE=2000
 # Possibilita a execução de comandos ao terminar a sessão na bash, a partir do ficheiro $HOME/.bash_logout
 trap '. $HOME/.bash_logout; exit' 0
 
-# Controlo remoto
-
-alias mãe-acesso-terminal-mint="ssh -vv -i ~/.ssh/jribeiro-mint_rsa -p 31970 jribeiro@109.48.239.52"
-alias mãe-acesso-gráfico-mint="ssh -t -L 55900:localhost:5900 -i ~/.ssh/jribeiro-mint_rsa -p 31970 jribeiro@109.48.239.52 'sudo x11vnc -display :0 -auth /home/kika/.Xauthority -rfbauth /home/kika/.x11vnc/passwd'"
-
-alias mãe-acesso-terminal-arch="ssh -vv -i ~/.ssh/mãe-arch_rsa -p 31970 jribeiro@109.48.239.52"
-alias mãe-acesso-gráfico-arch="ssh -t -L 55900:localhost:5900 -i ~/.ssh/mãe-arch_rsa -p 31970 jribeiro@109.48.239.52 'sudo x11vnc -display :0 -auth /home/kika/.Xauthority -rfbauth /home/kika/.x11vnc/passwd'"
-
-alias mãe-visualizar-desktop="vncviewer -x11cursor 127.0.0.1:55900"
-
 alias orfãos='sudo pacman -Rsn $(pacman -Qqtd)'
 alias cache='paccache -rk 3 && paccache -ruk 0'
 alias desinstalar='sudo pacman -Rsn'
@@ -72,7 +62,40 @@ alias youtube-dl-mp3='youtube-dl --extract-audio --audio-format mp3 --audio-qual
 alias grub-instalar='sudo /usr/sbin/grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=Arch --modules="tpm" --disable-shim-lock && echo "" && echo "" && echo -e "\e[30;43mUrgente: É necessário reassinar o ficheiro grubx64.efi com o comando "sudo sbctl sign -s /boot/efi/EFI/arch/grubx64.efi"\e[0m" && echo""'
 alias grub-actualizar='sudo grub-mkconfig -o /boot/grub/grub.cfg'
 
-alias chroot-fedora="sudo mount /dev/nvme0n1p6 /mnt/fedora && sudo mount -t proc none /mnt/fedora/proc && sudo mount --rbind /sys /mnt/fedora/sys && sudo mount --rbind /dev /mnt/fedora/dev && sudo chroot /mnt/fedora"
+chroot-fedora-simples() {
+    # 1. Montar a partição raiz (aborta se falhar)
+    sudo mount /dev/nvme0n1p6 /mnt/fedora || return 1
+
+    # 2. Entrar no sistema Fedora
+    sudo chroot /mnt/fedora /bin/bash --noprofile --norc
+
+    # 3. Desmontar automaticamente ao fazer 'exit'
+    sudo umount /mnt/fedora
+}
+
+chroot-fedora-complexo() {
+    # 1. Montar a raiz e a partição EFI (abortar se falhar, em qualquer dos casos)
+    sudo mount /dev/nvme0n1p6 /mnt/fedora || return 1
+    sudo mount /dev/nvme0n1p1 /mnt/fedora/boot/efi || { sudo umount /mnt/fedora; return 1; }
+
+    # 2. Montar os sistemas virtuais e rede
+    sudo mount -t proc /proc /mnt/fedora/proc
+    sudo mount --rbind /sys /mnt/fedora/sys
+    sudo mount --make-rslave /mnt/fedora/sys
+    sudo mount --rbind /dev /mnt/fedora/dev
+    sudo mount --make-rslave /mnt/fedora/dev
+    sudo mount --bind /run /mnt/fedora/run
+    sudo cp -L /etc/resolv.conf /mnt/fedora/etc/resolv.conf
+
+    # 3. Entrar no sistema Fedora
+    sudo chroot /mnt/fedora /bin/bash
+
+    # 4. Limpar tudo automaticamente ao fazer 'exit'
+    sudo umount -R /mnt/fedora
+}
+
+alias montar-fedora="sudo mount /dev/nvme0n1p6 /mnt/fedora"
+alias desmontar-fedora="sudo umount /mnt/fedora"
 
 # Editor padrão do KDE
 EDITOR=/usr/bin/kwrite
@@ -82,6 +105,8 @@ export EDITOR VISUAL
 alias ediroot="SUDO_EDITOR=$EDITOR sudoedit"
 
 export PATH=/mnt/dados/linux/scripts/:/mnt/dados/linux/distribuições/arch/scripts/:$PATH
+
+source /mnt/dados/linux/scripts/aliases.sh
 
 alias grep='grep -i --color=auto'
 alias ls='ls -l --color'
