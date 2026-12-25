@@ -74,9 +74,10 @@ chroot-fedora-simples() {
 }
 
 chroot-fedora-complexo() {
-    # 1. Montar a raiz e a partição EFI (abortar se falhar, em qualquer dos casos)
+    # 1. Montar a raiz, a partição EFI e a partição dados (abortar se falhar, em qualquer dos casos)
     sudo mount /dev/nvme0n1p6 /mnt/fedora || return 1
     sudo mount /dev/nvme0n1p1 /mnt/fedora/boot/efi || { sudo umount /mnt/fedora; return 1; }
+    sudo mount /dev/sda1 /mnt/fedora/mnt/dados || { sudo umount -R /mnt/fedora; return 1; }
 
     # 2. Montar os sistemas virtuais e rede
     sudo mount -t proc /proc /mnt/fedora/proc

@@ -75,7 +75,7 @@ alias cp="cp -iv"
 alias rm="rm -v"
 
 #GRUB
-alias grub-instalar="sudo rm /boot/grub2/grub.cfg && sudo rm /boot/efi/EFI/fedora/grub.cfg && sudo dnf reinstall grub2* shim*"
+alias grub-instalar="sudo rm /boot/grub2/grub.cfg && sudo rm /boot/efi/EFI/fedora/grub.cfg && sudo dnf reinstall grub2-efi* shim* grub2-common"
 alias grub-actualizar="sudo grub2-mkconfig -o /boot/grub2/grub.cfg"
 
 chroot-arch-simples() {
