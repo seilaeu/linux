@@ -92,3 +92,59 @@ Para evitar que o grub adicione o ficheiro amd-ucode que já é lançado pela in
 $ sudo nano /etc/default/grub 
 
 GRUB_EARLY_INITRD_LINUX_STOCK="" 
+
+
+Confirmar se a aceleração gráfica está ativa:
+
+• Verificar OpenGL:
+$ glxinfo | grep "OpenGL renderer"
+
+Deve mostrar algo como AMD Radeon Graphics (radeonsi, renoir, ...).
+
+• Verificar aceleração de vídeo (VA-API):
+$ vainfo
+
+Deve listar vários perfis suportados (VAProfileH264..., VAProfileHEVC..., VAProfileVP9...) sem erros de inicialização.
+
+• Verificar Vulkan:
+vulkaninfo --summary
+
+Ativar a descodificação por hardware (VA-API) em Wayland com a tua gráfica AMD no Firefox:
+
+1. Abre o Firefox, escreve about:config na barra de endereços e aceita o aviso.
+
+2. Pesquisa e garante que estas duas opções estão definidas como true (faz duplo clique para alterar, se necessário):
+
+• gfx.webrender.all
+• media.hardware-video-decoding.force-enabled
+
+Como confirmar no Firefox: Abre about:support, procura a secção Media -> Codec Support Information e verifica se os formatos VP9 e H264 dizem Supported na coluna de descodificação por hardware.
+
+Retirar o aviso "gkr-pam: unable to locate daemon control file" dos erros do sistema, quando se utiliza o plasmalogin:
+
+1. Verifica onde está a linha do gnome_keyring:
+$ grep -rn "gnome_keyring" /usr/lib/pam.d/ /etc/pam.d/
+
+(Normalmente aparece em /usr/lib/pam.d/plasmalogin)
+
+2. Copia o ficheiro identificado para /etc/pam.d/
+
+$ sudo cp /usr/lib/pam.d/plasmalogin /etc/pam.d/plasmalogin
+
+(Se o comando do passo 1 apontar para plasmalogin-autologin, copia esse em vez do plasmalogin).
+
+3. Comenta as linhas do GNOME Keyring na cópia em /etc/pam.d/:
+
+$ sudo sed -i 's/^\(.*pam_gnome_keyring.so.*\)/#\1/' /etc/pam.d/plasmalogin
+
+3. Confirma que ficou comentado:
+
+$ cat /etc/pam.d/plasmalogin
+
+(As linhas referentes ao pam_gnome_keyring.so devem agora começar com #).
+
+Retirar o aviso "virt/tdx: TDX not supported by the host platform" dos erros do sistema:
+
+Adicionar initcall_blacklist=tdx_enable à linha GRUB_CMDLINE_LINUX_DEFAULT no ficheiro /etc/default/grub.
+
+$ sudo grub-mkconfig -o /boot/grub/grub.cfg

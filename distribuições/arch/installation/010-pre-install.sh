@@ -51,7 +51,7 @@ echo
 echo
 echo
 
-ping -c 3 archlinux.org
+ping -c 3 ping.archlinux.org
 
 echo
 echo

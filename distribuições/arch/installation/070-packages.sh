@@ -4,6 +4,18 @@ echo
 echo
 echo
 
+echo "Aceleração gráfica 3D"
+
+echo
+echo
+echo
+
+sudo pacman -S mesa vulkan-radeon libva-utils mesa-utils vulkan-tools --needed
+
+echo
+echo
+echo
+
 echo "Instalar o Libreoffice"
 
 echo

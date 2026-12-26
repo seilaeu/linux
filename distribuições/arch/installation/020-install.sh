@@ -38,24 +38,23 @@ echo
 echo
 echo
 
-pacstrap -Ki /mnt/ base linux linux-firmware amd-ucode sudo nano
-
-grep -q '^#*GRUB_EARLY_INITRD_LINUX_STOCK=' /mnt/etc/default/grub \
-  && sed -i 's/^#*GRUB_EARLY_INITRD_LINUX_STOCK=.*/GRUB_EARLY_INITRD_LINUX_STOCK=""/' /mnt/etc/default/grub \
-  || echo 'GRUB_EARLY_INITRD_LINUX_STOCK=""' >> /mnt/etc/default/grub
-
+pacstrap -Ki /mnt/ base linux linux-firmware-amdgpu linux-firmware-realtek amd-ucode sudo nano
 
 echo
 echo
 echo
+
+# Serve para o GRUB não adicionar o ficheiro amd-ucode ao seu ficheiro de configuração
+echo "" >> /mnt/etc/default/grub
+echo 'GRUB_EARLY_INITRD_LINUX_STOCK=""' >> /mnt/etc/default/grub
+
+genfstab -U /mnt >> /mnt/etc/fstab
 
 echo "Verificar o ficheiro /etc/fstab"
 
 echo
 echo
 echo
-
-genfstab -U /mnt >> /mnt/etc/fstab 
 
 sleep 7
 
@@ -73,4 +72,4 @@ echo
 
 sleep 7
 
-arch-chroot /mnt /bin/bash
+arch-chroot -S /mnt /bin/bash
