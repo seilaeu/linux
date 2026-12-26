@@ -38,7 +38,12 @@ echo
 echo
 echo
 
-pacstrap -Ki /mnt/ base linux linux-firmware sudo nano
+pacstrap -Ki /mnt/ base linux linux-firmware amd-ucode sudo nano
+
+grep -q '^#*GRUB_EARLY_INITRD_LINUX_STOCK=' /mnt/etc/default/grub \
+  && sed -i 's/^#*GRUB_EARLY_INITRD_LINUX_STOCK=.*/GRUB_EARLY_INITRD_LINUX_STOCK=""/' /mnt/etc/default/grub \
+  || echo 'GRUB_EARLY_INITRD_LINUX_STOCK=""' >> /mnt/etc/default/grub
+
 
 echo
 echo
