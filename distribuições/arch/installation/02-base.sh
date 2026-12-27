@@ -6,7 +6,7 @@ pacman -Sy --noconfirm reflector rsync
 reflector --verbose --country Portugal,Spain,France --latest 10 --protocol https --sort rate --save /etc/pacman.d/mirrorlist
 
 printf "\n--- A instalar o sistema base ---\n"
-pacstrap -Ki /mnt base linux linux-firmware amd-ucode sudo nano
+pacstrap -Ki /mnt base linux linux-firmware-amdgpu linux-firmware-realtek amd-ucode sudo nano
 
 # Evitar entrada duplicada do amd-ucode no GRUB
 mkdir -p /mnt/etc/default
