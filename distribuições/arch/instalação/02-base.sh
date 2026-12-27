@@ -2,7 +2,7 @@
 set -e
 
 printf "\n--- A otimizar mirrors ---\n"
-pacman -Sy --noconfirm reflector rsync
+pacman -Sy reflector rsync --noconfirm --needed
 reflector --verbose --country Portugal,Spain,France --latest 10 --protocol https --sort rate --save /etc/pacman.d/mirrorlist
 
 printf "\n--- A instalar o sistema base ---\n"
