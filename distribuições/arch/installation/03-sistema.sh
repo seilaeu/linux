@@ -1,0 +1,83 @@
+#!/bin/bash
+set -e
+
+trap 'unset PASS_ROOT PASS_USER PASS_ROOT_CONFIRM PASS_USER_CONFIRM' EXIT
+
+read -p "Nome do novo utilizador [padrão: seilaeu]: " INPUT_USER
+UTILIZADOR=${INPUT_USER:-seilaeu}
+
+while true; do
+    echo -n "Define a palavra-passe para o ROOT: "
+    read -s PASS_ROOT; echo ""
+    echo -n "Confirma a palavra-passe para o ROOT: "
+    read -s PASS_ROOT_CONFIRM; echo ""
+    [ -n "$PASS_ROOT" ] && [ "$PASS_ROOT" = "$PASS_ROOT_CONFIRM" ] && break
+    echo "As palavras-passe não coincidem ou estão vazias."
+done
+
+while true; do
+    echo -n "Define a palavra-passe para $UTILIZADOR: "
+    read -s PASS_USER; echo ""
+    echo -n "Confirma a palavra-passe para $UTILIZADOR: "
+    read -s PASS_USER_CONFIRM; echo ""
+    [ -n "$PASS_USER" ] && [ "$PASS_USER" = "$PASS_USER_CONFIRM" ] && break
+    echo "As palavras-passe não coincidem ou estão vazias."
+done
+
+unset PASS_ROOT_CONFIRM PASS_USER_CONFIRM
+
+ln -sfv /usr/share/zoneinfo/Europe/Lisbon /etc/localtime
+hwclock --systohc
+
+echo "pt_PT.UTF-8 UTF-8" > /etc/locale.gen
+locale-gen
+echo "LANG=pt_PT.UTF-8" > /etc/locale.conf
+
+cat <<EOF > /etc/vconsole.conf
+KEYMAP=pt-latin9
+FONT=lat1-16
+FONT_MAP=8859-1
+EOF
+
+echo "arch" > /etc/hostname
+cat <<EOF > /etc/hosts
+127.0.0.1   localhost
+::1         localhost
+127.0.1.1   arch
+EOF
+
+pacman -S networkmanager --needed --noconfirm
+systemctl enable NetworkManager
+
+sed -i 's/^# %wheel ALL=(ALL:ALL) ALL/%wheel ALL=(ALL:ALL) ALL/' /etc/sudoers
+visudo -c
+
+printf '%s:%s\n' "root" "$PASS_ROOT" | chpasswd
+useradd -m -U -G wheel -s /bin/bash "$UTILIZADOR"
+printf '%s:%s\n' "$UTILIZADOR" "$PASS_USER" | chpasswd
+unset PASS_ROOT PASS_USER
+
+if [ ! -f /sys/firmware/efi/fw_platform_size ]; then
+    echo "ERRO: O sistema não arrancou em modo UEFI!"
+    exit 1
+fi
+
+mount -t efivarfs efivarfs /sys/firmware/efi/efivars 2>/dev/null || true
+pacman -S grub efibootmgr sbctl --needed --noconfirm
+
+grub-install --target=x86_64-efi --efi-directory=/boot/efi --boot-directory=/boot --bootloader-id=Arch --modules="tpm" --disable-shim-lock
+grub-mkconfig -o /boot/grub/grub.cfg
+
+printf "\n--- A configurar Secure Boot (sbctl) ---\n"
+sbctl status || true
+sbctl create-keys || true
+sbctl enroll-keys -m -f || echo "AVISO: Não foi possível registar chaves (verifica se a BIOS está em Setup Mode)."
+sbctl sign -s /boot/efi/EFI/Arch/grubx64.efi || true
+sbctl sign -s /boot/vmlinuz-linux || true
+sbctl sign-all || true
+
+printf "\n--- Verificação das assinaturas Secure Boot (carrega em 'q' para sair) ---\n"
+sleep 2
+sbctl verify | less || true
+
+printf "\nConfiguração concluída para $UTILIZADOR! Podes sair do chroot (exit) e reiniciar.\n"
