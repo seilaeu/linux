@@ -3,6 +3,11 @@ set -e
 
 trap 'unset PASS_ROOT PASS_USER PASS_ROOT_CONFIRM PASS_USER_CONFIRM' EXIT
 
+pausa() {
+    printf "\n"
+    read -p "Pressione [Enter] para continuar..."
+}
+
 read -p "Nome do novo utilizador [padrão: seilaeu]: " INPUT_USER
 UTILIZADOR=${INPUT_USER:-seilaeu}
 
@@ -26,6 +31,7 @@ done
 
 unset PASS_ROOT_CONFIRM PASS_USER_CONFIRM
 
+printf "\n--- A configurar Fuso Horário, Locale e Teclado ---\n"
 ln -sfv /usr/share/zoneinfo/Europe/Lisbon /etc/localtime
 hwclock --systohc
 
@@ -45,10 +51,14 @@ cat <<EOF > /etc/hosts
 ::1         localhost
 127.0.1.1   arch
 EOF
+pausa
 
-pacman -S networkmanager --needed --noconfirm
+printf "\n--- A instalar e ativar NetworkManager ---\n"
+pacman -Sy networkmanager --needed
 systemctl enable NetworkManager
+pausa
 
+printf "\n--- A configurar Sudo e Utilizadores ---\n"
 sed -i 's/^# %wheel ALL=(ALL:ALL) ALL/%wheel ALL=(ALL:ALL) ALL/' /etc/sudoers
 visudo -c
 
@@ -56,19 +66,22 @@ printf '%s:%s\n' "root" "$PASS_ROOT" | chpasswd
 useradd -m -U -G wheel -s /bin/bash "$UTILIZADOR"
 printf '%s:%s\n' "$UTILIZADOR" "$PASS_USER" | chpasswd
 unset PASS_ROOT PASS_USER
+pausa
 
 if [ ! -f /sys/firmware/efi/fw_platform_size ]; then
     echo "ERRO: O sistema não arrancou em modo UEFI!"
     exit 1
 fi
 
+printf "\n--- A instalar e configurar GRUB ---\n"
 mount -t efivarfs efivarfs /sys/firmware/efi/efivars 2>/dev/null || true
-pacman -S grub efibootmgr sbctl --needed --noconfirm
+pacman -S grub efibootmgr sbctl --needed
 
 printf '\nGRUB_EARLY_INITRD_LINUX_STOCK=""\n' >> /etc/default/grub
 
 grub-install --target=x86_64-efi --efi-directory=/boot/efi --boot-directory=/boot --bootloader-id=Arch --modules="tpm" --disable-shim-lock
 grub-mkconfig -o /boot/grub/grub.cfg
+pausa
 
 printf "\n--- A configurar Secure Boot (sbctl) ---\n"
 sbctl status || true
@@ -79,7 +92,7 @@ sbctl sign -s /boot/vmlinuz-linux || true
 sbctl sign-all || true
 
 printf "\n--- Verificação das assinaturas Secure Boot (carrega em 'q' para sair) ---\n"
-sleep 2
+pausa
 sbctl verify | less || true
 
 printf "\nConfiguração concluída para $UTILIZADOR! Podes sair do chroot (exit) e reiniciar.\n"
