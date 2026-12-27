@@ -65,6 +65,8 @@ fi
 mount -t efivarfs efivarfs /sys/firmware/efi/efivars 2>/dev/null || true
 pacman -S grub efibootmgr sbctl --needed --noconfirm
 
+printf '\nGRUB_EARLY_INITRD_LINUX_STOCK=""\n' >> /etc/default/grub
+
 grub-install --target=x86_64-efi --efi-directory=/boot/efi --boot-directory=/boot --bootloader-id=Arch --modules="tpm" --disable-shim-lock
 grub-mkconfig -o /boot/grub/grub.cfg
 

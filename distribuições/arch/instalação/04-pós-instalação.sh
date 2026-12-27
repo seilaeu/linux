@@ -1,5 +1,4 @@
 #!/bin/bash
-set -e
 
 # Evitar correr como root (o makepkg e o yay exigem utilizador normal)
 if [ "$EUID" -eq 0 ]; then
@@ -13,7 +12,7 @@ sudo pacman -S base-devel git --needed --noconfirm
 if ! command -v yay &> /dev/null; then
     cd /tmp
     rm -rf yay
-    git clone https://archlinux.org
+    git clone https://aur.archlinux.org/yay.git
     cd yay
     makepkg -rsi --noconfirm
     cd ~
@@ -34,7 +33,7 @@ printf "\n=== 3/6: Aceleração Gráfica AMD (Radeon Vega) e Áudio (PipeWire) =
 sudo pacman -S mesa vulkan-radeon libva-mesa-driver mesa-vdpau libva-utils mesa-utils vulkan-tools \
 pipewire wireplumber pipewire-pulse pulsemixer --needed
 
-systemctl --user enable --now pipewire pipewire-pulse wireplumber
+systemctl --user enable pipewire pipewire-pulse wireplumber
 
 printf "\n=== 4/6: Multimédia, Escritório e Tipos de Letra ===\n"
 sudo pacman -S vlc vlc-plugin-srt vlc-plugin-freetype gst-plugins-good gst-plugins-bad gst-plugins-ugly \

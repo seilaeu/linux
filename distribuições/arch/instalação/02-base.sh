@@ -8,10 +8,6 @@ reflector --verbose --country Portugal,Spain,France --latest 10 --protocol https
 printf "\n--- A instalar o sistema base ---\n"
 pacstrap -Ki /mnt base linux linux-firmware-amdgpu linux-firmware-realtek amd-ucode sudo nano
 
-# Evitar entrada duplicada do amd-ucode no GRUB
-mkdir -p /mnt/etc/default
-printf '\nGRUB_EARLY_INITRD_LINUX_STOCK=""\n' >> /mnt/etc/default/grub
-
 genfstab -U /mnt >> /mnt/etc/fstab
 
 printf "\n--- Verifica o /etc/fstab (guarda e sai do nano para continuar) ---\n"
