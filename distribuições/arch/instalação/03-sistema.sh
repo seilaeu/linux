@@ -31,6 +31,12 @@ done
 
 unset PASS_ROOT_CONFIRM PASS_USER_CONFIRM
 
+# Iniciar registo após leitura das passwords (para nunca gravar passwords no log)
+LOG_FILE="/var/log/arch-install.log"
+mkdir -p /var/log
+echo "=== FASE 3 (CHROOT - UTILIZADOR: $UTILIZADOR): $(date) ===" >> "$LOG_FILE"
+exec > >(tee -a "$LOG_FILE") 2>&1
+
 printf "\n--- A configurar Fuso Horário, Locale e Teclado ---\n"
 ln -sfv /usr/share/zoneinfo/Europe/Lisbon /etc/localtime
 hwclock --systohc
@@ -66,7 +72,8 @@ EOF
 pausa
 
 printf "\n--- A configurar Sudo e Utilizadores ---\n"
-sed -i 's/^# %wheel ALL=(ALL:ALL) ALL/%wheel ALL=(ALL:ALL) ALL/' /etc/sudoers
+echo "%wheel ALL=(ALL:ALL) ALL" > /etc/sudoers.d/wheel
+chmod 440 /etc/sudoers.d/wheel
 visudo -c
 
 printf '%s:%s\n' "root" "$PASS_ROOT" | chpasswd
@@ -109,8 +116,17 @@ sbctl sign -s /boot/efi/EFI/Arch/grubx64.efi || true
 sbctl sign -s /boot/vmlinuz-linux || true
 sbctl sign-all || true
 
-printf "\n--- Verificação das assinaturas Secure Boot (carrega em 'q' para sair) ---\n"
+printf "\n--- Verificação das assinaturas Secure Boot ---\n"
+sbctl list-files || true
+sbctl verify || true
 pausa
-sbctl verify | less || true
+
+printf "\n--- A preparar script pós-instalação para $UTILIZADOR ---\n"
+if [ -f /root/04-desktop.sh ]; then
+    cp /root/04-desktop.sh "/home/$UTILIZADOR/"
+    chown "$UTILIZADOR:$UTILIZADOR" "/home/$UTILIZADOR/04-desktop.sh"
+    chmod +x "/home/$UTILIZADOR/04-desktop.sh"
+    echo "04-desktop.sh copiado para /home/$UTILIZADOR/."
+fi
 
 printf "\nConfiguração concluída para $UTILIZADOR! Podes sair do chroot (exit) e reiniciar.\n"

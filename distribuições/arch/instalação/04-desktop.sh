@@ -12,6 +12,10 @@ if [ "$EUID" -eq 0 ]; then
     exit 1
 fi
 
+LOG_FILE="/var/log/arch-install.log"
+echo "=== FASE 4 (DESKTOP): $(date) ===" | sudo tee -a "$LOG_FILE" > /dev/null
+exec > >(sudo tee -a "$LOG_FILE") 2>&1
+
 printf "\n=== 1/6: Ferramentas de Compilação e YAY (AUR) ===\n"
 sudo pacman -Syu base-devel git --needed
 
@@ -79,5 +83,6 @@ sudo pkgfile -u || echo "Aviso: Não foi possível atualizar o pkgfile agora (se
 pausa
 
 printf "\n======================================================\n"
-printf "Instalação concluída! Podes reiniciar com: sudo reboot\n"
+printf "Instalação concluída! Log guardado em /var/log/arch-install.log\n"
+printf "Podes reiniciar com: sudo reboot\n"
 printf "======================================================\n"

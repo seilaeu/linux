@@ -2,11 +2,26 @@
 set -e
 
 DISCO="/dev/nvme0n1"
+LOG_FILE="/tmp/arch-install.log"
+
+iniciar_log() {
+    exec 3>&1 4>&2
+    exec > >(tee -a "$LOG_FILE") 2>&1
+}
+
+parar_log() {
+    exec 1>&3 2>&4
+    exec 3>&- 4>&-
+    sleep 0.1
+}
 
 pausa() {
     printf "\n"
     read -p "Pressione [Enter] para continuar..."
 }
+
+iniciar_log
+echo "=== FASE 1 (PREPARAR): $(date) ==="
 
 loadkeys pt-latin9
 
@@ -43,8 +58,10 @@ lsblk -f "$DISCO"
 printf "\n"
 read -p "Queres abrir o fdisk em $DISCO para criar/editar partições? (sim/nao): " ABRIR_FDISK
 if [ "$ABRIR_FDISK" = "sim" ]; then
+    parar_log
     fdisk "$DISCO"
     partprobe "$DISCO" 2>/dev/null || true
+    iniciar_log
 
     printf "\n--- Partições Atualizadas ---\n"
     lsblk -f "$DISCO"
@@ -76,7 +93,7 @@ case $FORMAT_ROOT in
         mount "$PART_ROOT" /mnt
         btrfs subvolume create /mnt/@
         umount /mnt
-        mount -o noatime,space_cache=v2,compress=zstd,ssd,discard=async,subvol=@ "$PART_ROOT" /mnt
+        mount -o noatime,compress=zstd,discard=async,subvol=@ "$PART_ROOT" /mnt
         ;;
     *)
         echo "Erro: Opção '$FORMAT_ROOT' inválida. Usa apenas 'ext4' ou 'btrfs'."
