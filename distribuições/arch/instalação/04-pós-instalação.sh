@@ -63,7 +63,6 @@ dosfstools ntfs-3g gdisk bind pacman-contrib pkgfile pkgstats whois fwupd ufw --
 
 # Configurar plocate (comentar tudo exceto PRUNEFS) e ativar atualização automática
 sudo sed -i '/^PRUNEFS/!s/^/#/' /etc/updatedb.conf
-sudo systemctl enable --now plocate-updatedb.timer
 sudo updatedb || true
 
 # Ativar TRIM semanal automático para o SSD NVMe

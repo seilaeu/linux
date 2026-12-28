@@ -69,7 +69,7 @@ read -p "Formatar $PART_ROOT em (ext4 / btrfs): " FORMAT_ROOT
 case $FORMAT_ROOT in
     ext4)
         mkfs.ext4 -F -L arch "$PART_ROOT"
-        mount "$PART_ROOT" /mnt
+        mount -t ext4 "$PART_ROOT" /mnt
         ;;
     btrfs)
         mkfs.btrfs -f -L arch "$PART_ROOT"
