@@ -53,9 +53,16 @@ cat <<EOF > /etc/hosts
 EOF
 pausa
 
-printf "\n--- A instalar e ativar NetworkManager ---\n"
-pacman -Sy networkmanager --needed
+printf "\n--- A atualizar sistema, instalar e ativar NetworkManager e configurar ZRAM ---\n"
+pacman -Syu networkmanager zram-generator --needed
 systemctl enable NetworkManager
+
+cat <<EOF > /etc/systemd/zram-generator.conf
+[zram0]
+zram-size = min(ram / 2, 8192)
+compression-algorithm = zstd
+swap-priority = 100
+EOF
 pausa
 
 printf "\n--- A configurar Sudo e Utilizadores ---\n"
@@ -63,7 +70,9 @@ sed -i 's/^# %wheel ALL=(ALL:ALL) ALL/%wheel ALL=(ALL:ALL) ALL/' /etc/sudoers
 visudo -c
 
 printf '%s:%s\n' "root" "$PASS_ROOT" | chpasswd
-useradd -m -U -G wheel -s /bin/bash "$UTILIZADOR"
+if ! id "$UTILIZADOR" &>/dev/null; then
+    useradd -m -U -G wheel -s /bin/bash "$UTILIZADOR"
+fi
 printf '%s:%s\n' "$UTILIZADOR" "$PASS_USER" | chpasswd
 unset PASS_ROOT PASS_USER
 pausa
@@ -77,7 +86,14 @@ printf "\n--- A instalar e configurar GRUB ---\n"
 mount -t efivarfs efivarfs /sys/firmware/efi/efivars 2>/dev/null || true
 pacman -S grub efibootmgr sbctl --needed
 
-printf '\nGRUB_EARLY_INITRD_LINUX_STOCK=""\n' >> /etc/default/grub
+# Desativa o zswap para evitar conflitos com o zram
+if ! grep -q "zswap.enabled=0" /etc/default/grub; then
+    sed -i 's/GRUB_CMDLINE_LINUX_DEFAULT="\([^"]*\)"/GRUB_CMDLINE_LINUX_DEFAULT="\1 zswap.enabled=0"/' /etc/default/grub
+fi
+
+if ! grep -q "GRUB_EARLY_INITRD_LINUX_STOCK" /etc/default/grub; then
+    printf '\nGRUB_EARLY_INITRD_LINUX_STOCK=""\n' >> /etc/default/grub
+fi
 
 grub-install --target=x86_64-efi --efi-directory=/boot/efi --boot-directory=/boot --bootloader-id=Arch --modules="tpm" --disable-shim-lock
 grub-mkconfig -o /boot/grub/grub.cfg
@@ -85,7 +101,9 @@ pausa
 
 printf "\n--- A configurar Secure Boot (sbctl) ---\n"
 sbctl status || true
-sbctl create-keys || true
+if [ ! -d /var/lib/sbctl/keys ]; then
+    sbctl create-keys || true
+fi
 sbctl enroll-keys -m -f || echo "AVISO: Não foi possível registar chaves (verifica se a BIOS está em Setup Mode)."
 sbctl sign -s /boot/efi/EFI/Arch/grubx64.efi || true
 sbctl sign -s /boot/vmlinuz-linux || true

@@ -1,6 +1,8 @@
 #!/bin/bash
 set -e
 
+DISCO="/dev/nvme0n1"
+
 pausa() {
     printf "\n"
     read -p "Pressione [Enter] para continuar..."
@@ -8,66 +10,103 @@ pausa() {
 
 loadkeys pt-latin9
 
-printf "\n--- Modo de Arranque (64 = UEFI) ---\n"
-cat /sys/firmware/efi/fw_platform_size
+printf "\n--- Modo de Arranque ---\n"
+if [ -f /sys/firmware/efi/fw_platform_size ] && [ "$(cat /sys/firmware/efi/fw_platform_size)" = "64" ]; then
+    echo "Modo UEFI (64-bit) detetado."
+else
+    echo "Modo UEFI não detetado (arranque em modo BIOS/Legacy ou 32-bit)."
+fi
 pausa
 
 printf "\n--- Interfaces e Rede ---\n"
 ip -br link
-ping -c 3 ping.archlinux.org
+if ping -c 3 ping.archlinux.org >/dev/null 2>&1; then
+    echo "Ligação à internet OK."
+else
+    echo "Erro: Sem ligação à internet. Verifica o cabo ou configura o Wi-Fi (iwctl) antes de continuar."
+    exit 1
+fi
 pausa
 
 timedatectl set-ntp true
 printf "\nData/Hora: $(date)\n"
 pausa
 
-printf "\n--- Partições Disponíveis ---\n"
-lsblk -f
+if [ ! -b "$DISCO" ]; then
+    echo "Erro: O disco $DISCO não foi encontrado."
+    exit 1
+fi
+
+printf "\n--- Discos e Partições Disponíveis ---\n"
+lsblk -f "$DISCO"
 
 printf "\n"
-read -p "Indica a partição raiz (ex: nvme0n1p2) ou Enter para saltar: " PART_ROOT
-if [ -n "$PART_ROOT" ]; then
-    if [ ! -b "/dev/$PART_ROOT" ]; then
-        echo "Erro: A partição /dev/$PART_ROOT não existe."
-        exit 1
-    fi
+read -p "Queres abrir o fdisk em $DISCO para criar/editar partições? (sim/nao): " ABRIR_FDISK
+if [ "$ABRIR_FDISK" = "sim" ]; then
+    fdisk "$DISCO"
+    partprobe "$DISCO" 2>/dev/null || true
 
-    read -p "Formatar /dev/$PART_ROOT em (ext4 / btrfs): " FORMAT_ROOT
-    case $FORMAT_ROOT in
-        ext4)
-            mkfs.ext4 -F -L arch "/dev/$PART_ROOT"
-            mount "/dev/$PART_ROOT" /mnt
-            ;;
-        btrfs)
-            mkfs.btrfs -f -L arch "/dev/$PART_ROOT"
-            mount "/dev/$PART_ROOT" /mnt
-            btrfs subvolume create /mnt/@
-            umount -l /mnt
-            mount -o noatime,space_cache=v2,compress=zstd,ssd,discard=async,subvol=@ "/dev/$PART_ROOT" /mnt
-            ;;
-        *)
-            echo "Erro: Opção '$FORMAT_ROOT' inválida. Usa apenas 'ext4' ou 'btrfs'."
-            exit 1
-            ;;
-    esac
-    pausa
+    printf "\n--- Partições Atualizadas ---\n"
+    lsblk -f "$DISCO"
 fi
 
 printf "\n"
-read -p "Indica a partição EFI (ex: nvme0n1p1) ou Enter para saltar: " PART_EFI
-if [ -n "$PART_EFI" ]; then
-    if [ ! -b "/dev/$PART_EFI" ]; then
-        echo "Erro: A partição /dev/$PART_EFI não existe."
-        exit 1
-    fi
+read -p "Número da partição raiz em ${DISCO}p (ex: 2): " NUM_ROOT
+PART_ROOT="${DISCO}p${NUM_ROOT}"
 
-    read -p "Formatar /dev/$PART_EFI em FAT32? (sim/nao): " FORMAT_EFI
-    [ "$FORMAT_EFI" = "sim" ] && mkfs.fat -F32 -n EFI "/dev/$PART_EFI"
-
-    read -p "Montar /dev/$PART_EFI em /mnt/boot/efi? (sim/nao): " MOUNT_EFI
-    [ "$MOUNT_EFI" = "sim" ] && mount --mkdir "/dev/$PART_EFI" /mnt/boot/efi
-    pausa
+if [ -z "$NUM_ROOT" ] || [ ! -b "$PART_ROOT" ]; then
+    echo "Erro: Tens de indicar um número de partição válido em $DISCO."
+    exit 1
 fi
+
+read -p "AVISO: Todos os dados em $PART_ROOT serão apagados. Continuar? (sim/nao): " CONFIRMA_ROOT
+if [ "$CONFIRMA_ROOT" != "sim" ]; then
+    echo "Operação cancelada pelo utilizador."
+    exit 1
+fi
+
+read -p "Formatar $PART_ROOT em (ext4 / btrfs): " FORMAT_ROOT
+case $FORMAT_ROOT in
+    ext4)
+        mkfs.ext4 -F -L arch "$PART_ROOT"
+        mount "$PART_ROOT" /mnt
+        ;;
+    btrfs)
+        mkfs.btrfs -f -L arch "$PART_ROOT"
+        mount "$PART_ROOT" /mnt
+        btrfs subvolume create /mnt/@
+        umount /mnt
+        mount -o noatime,space_cache=v2,compress=zstd,ssd,discard=async,subvol=@ "$PART_ROOT" /mnt
+        ;;
+    *)
+        echo "Erro: Opção '$FORMAT_ROOT' inválida. Usa apenas 'ext4' ou 'btrfs'."
+        exit 1
+        ;;
+esac
+pausa
+
+printf "\n"
+read -p "Número da partição EFI em ${DISCO}p (ex: 1): " NUM_EFI
+PART_EFI="${DISCO}p${NUM_EFI}"
+
+if [ -z "$NUM_EFI" ] || [ ! -b "$PART_EFI" ]; then
+    echo "Erro: Tens de indicar um número de partição EFI válido em $DISCO."
+    exit 1
+fi
+
+if [ "$PART_EFI" = "$PART_ROOT" ]; then
+    echo "Erro: A partição EFI não pode ser a mesma que a partição raiz."
+    exit 1
+fi
+
+read -p "Formatar $PART_EFI em FAT32? (sim/nao): " FORMAT_EFI
+if [ "$FORMAT_EFI" = "sim" ]; then
+    mkfs.fat -F32 -n EFI "$PART_EFI"
+fi
+
+mount --mkdir "$PART_EFI" /mnt/boot/efi
+echo "Partição $PART_EFI montada em /mnt/boot/efi."
+pausa
 
 printf "\n--- Estado Final das Montagens ---\n"
-lsblk -f
+lsblk -f "$DISCO"

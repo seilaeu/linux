@@ -13,15 +13,15 @@ if [ "$EUID" -eq 0 ]; then
 fi
 
 printf "\n=== 1/6: Ferramentas de Compilação e YAY (AUR) ===\n"
-sudo pacman -S base-devel git --needed 
+sudo pacman -Syu base-devel git --needed
 
 if ! command -v yay &> /dev/null; then
-    cd /tmp
-    rm -rf yay
-    git clone https://aur.archlinux.org/yay.git
-    cd yay
-    makepkg -rsi 
-    cd ~
+    rm -rf /tmp/yay
+    git clone https://aur.archlinux.org/yay.git /tmp/yay
+    (
+        cd /tmp/yay
+        makepkg -rsi
+    )
     rm -rf /tmp/yay
 fi
 pausa
@@ -41,7 +41,8 @@ printf "\n=== 3/6: Aceleração Gráfica AMD (Radeon Vega) e Áudio (PipeWire) =
 sudo pacman -S mesa vulkan-radeon libva-utils mesa-utils vulkan-tools \
 pipewire wireplumber pipewire-pulse pulsemixer --needed
 
-systemctl --user enable pipewire pipewire-pulse wireplumber
+# --global ativa os serviços de utilizador mesmo sem sessão gráfica/DBus ativa
+sudo systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service
 pausa
 
 printf "\n=== 4/6: Multimédia, Escritório e Tipos de Letra ===\n"
@@ -60,20 +61,22 @@ printf "\n=== 6/6: Utilitários, Sistema e Firewall ===\n"
 sudo pacman -S bash-completion ncdu usbutils tree man-db reflector rsync plocate \
 dosfstools ntfs-3g gdisk bind pacman-contrib pkgfile pkgstats whois fwupd ufw --needed
 
-# Configurar plocate (comentar tudo exceto PRUNEFS) e atualizar base de dados
+# Configurar plocate (comentar tudo exceto PRUNEFS) e ativar atualização automática
 sudo sed -i '/^PRUNEFS/!s/^/#/' /etc/updatedb.conf
-sudo updatedb
+sudo systemctl enable --now plocate-updatedb.timer
+sudo updatedb || true
 
-# Ativar TRIM semanal automático para o SSD NVMe (ext4)
+# Ativar TRIM semanal automático para o SSD NVMe
 sudo systemctl enable --now fstrim.timer
 
 # Ativar firewall UFW
 sudo systemctl enable --now ufw.service
-sudo ufw enable
+sudo ufw --force enable
 sudo ufw status verbose
 
-# Atualizar base de dados do pkgfile
-sudo pkgfile -u
+# Atualizar base de dados do pkgfile e ativar timer semanal
+sudo systemctl enable --now pkgfile-update.timer
+sudo pkgfile -u || echo "Aviso: Não foi possível atualizar o pkgfile agora (será atualizado pelo timer)."
 pausa
 
 printf "\n======================================================\n"
