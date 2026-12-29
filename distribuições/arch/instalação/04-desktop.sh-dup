@@ -12,12 +12,14 @@ if [ "$EUID" -eq 0 ]; then
     exit 1
 fi
 
-# Ativar registo em pseudo-terminal (mantendo a execução como o utilizador normal)
-if [ -z "$ARCH_DESKTOP_LOGGED" ]; then
+# Ativar registo em pseudo-terminal (sem depender de variáveis de ambiente no sudo)
+if [ "$1" != "--logged" ]; then
     LOG_FILE="/var/log/arch-install.log"
-    echo "=== FASE 4 (DESKTOP): $(date) ===" | sudo tee -a "$LOG_FILE" > /dev/null
+    sudo touch "$LOG_FILE"
+    sudo chown "$USER:$USER" "$LOG_FILE"
+    echo "=== FASE 4 (DESKTOP): $(date) ===" >> "$LOG_FILE"
     SCRIPT_PATH="$(readlink -f "$0")"
-    exec sudo ARCH_DESKTOP_LOGGED=1 script -q -f -a -c "sudo -u $USER $SCRIPT_PATH" "$LOG_FILE"
+    exec script -q -f -a -c "$SCRIPT_PATH --logged" "$LOG_FILE"
 fi
 
 printf "\n=== 1/6: Ferramentas de Compilação e YAY (AUR) ===\n"
@@ -85,6 +87,9 @@ sudo ufw status verbose
 sudo systemctl enable --now pkgfile-update.timer
 sudo pkgfile -u || echo "Aviso: Não foi possível atualizar o pkgfile agora (será atualizado pelo timer)."
 pausa
+
+# Devolver posse do ficheiro de log ao root
+sudo chown root:root /var/log/arch-install.log
 
 printf "\n======================================================\n"
 printf "Instalação concluída! Log guardado em /var/log/arch-install.log\n"
