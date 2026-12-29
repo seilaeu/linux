@@ -3,7 +3,7 @@ set -e
 
 pausa() {
     printf "\n"
-    read -p "Pressione [Enter] para continuar..."
+    read -r -p "Pressione [Enter] para continuar..."
 }
 
 # Evitar correr diretamente como root
@@ -66,8 +66,8 @@ yay -S google-chrome --needed
 pausa
 
 printf "\n=== 6/6: Utilitários, Sistema e Firewall ===\n"
-sudo pacman -S bash-completion ncdu usbutils tree man-db reflector rsync plocate \
-dosfstools ntfs-3g gdisk bind pacman-contrib pkgfile pkgstats whois fwupd ufw --needed
+sudo pacman -S bash-completion ncdu usbutils tree man-db reflector rsync plocate smartmontools \
+sbsigntools dosfstools ntfs-3g gdisk bind pacman-contrib pkgfile pkgstats whois fwupd ufw --needed
 
 # Configurar plocate (comentar tudo exceto PRUNEFS) e ativar atualização automática
 sudo sed -i '/^PRUNEFS/!s/^/#/' /etc/updatedb.conf

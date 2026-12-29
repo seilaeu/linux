@@ -5,7 +5,7 @@ LOG_FILE="/tmp/arch-install.log"
 
 pausa() {
     printf "\n"
-    read -p "Pressione [Enter] para continuar..."
+    read -r -p "Pressione [Enter] para continuar..."
 }
 
 echo "=== FASE 2 (BASE): $(date) ==="

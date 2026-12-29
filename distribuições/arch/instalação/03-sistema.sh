@@ -1,49 +1,41 @@
 #!/bin/bash
 set -e
 
-trap 'unset PASS_ROOT PASS_USER PASS_ROOT_CONFIRM PASS_USER_CONFIRM' EXIT
-
 pausa() {
     printf "\n"
-    read -p "Pressione [Enter] para continuar..."
+    read -r -p "Pressione [Enter] para continuar..."
+}
+
+definir_password() {
+    local conta="$1"
+    local p1 p2
+    while true; do
+        read -r -s -p "Define a palavra-passe para $conta: " p1; echo
+        read -r -s -p "Confirma a palavra-passe para $conta: " p2; echo
+        if [ -n "$p1" ] && [ "$p1" = "$p2" ]; then
+            printf '%s:%s\n' "$conta" "$p1" | chpasswd
+            break
+        fi
+        echo "As palavras-passe não coincidem ou estão vazias."
+    done
 }
 
 # Fase 3A: Leitura de utilizador e palavras-passe (fora do registo por segurança)
 if [ -z "$ARCH_CHROOT_LOGGED" ]; then
-    read -p "Nome do novo utilizador [padrão: seilaeu]: " INPUT_USER
+    read -r -p "Nome do novo utilizador [padrão: seilaeu]: " INPUT_USER
     UTILIZADOR=${INPUT_USER:-seilaeu}
-
-    while true; do
-        echo -n "Define a palavra-passe para o ROOT: "
-        read -s PASS_ROOT; echo ""
-        echo -n "Confirma a palavra-passe para o ROOT: "
-        read -s PASS_ROOT_CONFIRM; echo ""
-        [ -n "$PASS_ROOT" ] && [ "$PASS_ROOT" = "$PASS_ROOT_CONFIRM" ] && break
-        echo "As palavras-passe não coincidem ou estão vazias."
-    done
-
-    while true; do
-        echo -n "Define a palavra-passe para $UTILIZADOR: "
-        read -s PASS_USER; echo ""
-        echo -n "Confirma a palavra-passe para $UTILIZADOR: "
-        read -s PASS_USER_CONFIRM; echo ""
-        [ -n "$PASS_USER" ] && [ "$PASS_USER" = "$PASS_USER_CONFIRM" ] && break
-        echo "As palavras-passe não coincidem ou estão vazias."
-    done
-
-    unset PASS_ROOT_CONFIRM PASS_USER_CONFIRM
 
     printf "\n--- A configurar Sudo e Utilizadores ---\n"
     echo "%wheel ALL=(ALL:ALL) ALL" > /etc/sudoers.d/wheel
     chmod 440 /etc/sudoers.d/wheel
     visudo -c
 
-    printf '%s:%s\n' "root" "$PASS_ROOT" | chpasswd
+    definir_password "root"
+
     if ! id "$UTILIZADOR" &>/dev/null; then
         useradd -m -U -G wheel -s /bin/bash "$UTILIZADOR"
     fi
-    printf '%s:%s\n' "$UTILIZADOR" "$PASS_USER" | chpasswd
-    unset PASS_ROOT PASS_USER
+    definir_password "$UTILIZADOR"
 
     mkdir -p /var/log
     echo "=== FASE 3 (CHROOT - UTILIZADOR: $UTILIZADOR): $(date) ===" >> /var/log/arch-install.log
@@ -111,7 +103,7 @@ grub-mkconfig -o /boot/grub/grub.cfg
 pausa
 
 printf "\n--- Configuração do Secure Boot (sbctl) ---\n"
-read -p "Queres configurar e assinar o Secure Boot agora? (sim/nao): " CONFIG_SB
+read -r -p "Queres configurar e assinar o Secure Boot agora? (sim/nao): " CONFIG_SB
 if [ "$CONFIG_SB" = "sim" ]; then
     sbctl status || true
     if [ ! -d /var/lib/sbctl/keys ]; then

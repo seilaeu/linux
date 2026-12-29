@@ -36,9 +36,10 @@ fi
 yay -Sua
 
 printf "\n=== 4/7: Remover Pacotes Órfãos ===\n"
-mapfile -t ORFAOS < <(pacman -Qqtd)
-if [ ${#ORFAOS[@]} -gt 0 ]; then
-    sudo pacman -Rns "${ORFAOS[@]}"
+if [ -n "$(pacman -Qqtd)" ]; then
+    while mapfile -t ORFAOS < <(pacman -Qqtd) && [ ${#ORFAOS[@]} -gt 0 ]; do
+        sudo pacman -Rns "${ORFAOS[@]}"
+    done
 else
     echo "Sem pacotes órfãos."
 fi
@@ -49,14 +50,27 @@ sudo paccache -ruk 0
 yay -Sc --aur --noconfirm
 
 printf "\n=== 6/7: Links Simbólicos Partidos e Ficheiros .pacnew ===\n"
-sudo find / \( -path '/proc' -o -path '/run' -o -path '/sys' -o -path '/tmp' -o -path '/var/tmp' -o -path "$HOME/.config/mozilla/firefox/*.default-release/lock" -o -path "$HOME/.mozilla/firefox/*.default-release/lock" \) -prune -o -xtype l -print 2>/dev/null
+sudo find / \( -path '/dev' -o -path '/mnt' -o -path '/proc' -o -path '/run' -o -path '/sys' -o -path '/tmp' -o -path '/var/tmp' -o -path "$HOME/.config/mozilla/firefox/*.default-release/lock" -o -path "$HOME/.mozilla/firefox/*.default-release/lock" \) -prune -o -xtype l -print 2>/dev/null
 pacdiff -o || true
 
-printf "\n=== 7/7: Serviços, Erros, Secure Boot e Kernel ===\n"
+printf "\n=== 7/7: Serviços, Erros, Saúde SMART, Secure Boot e Kernel ===\n"
 systemctl --failed
 journalctl -p 3 -b --no-pager
 
-if command -v sbctl &> /dev/null; then
+printf "\n--- Estado de Saúde SMART ---\n"
+if command -v smartctl &> /dev/null; then
+    for disco in /dev/nvme0n1 /dev/sda; do
+        if [ -b "$disco" ]; then
+            echo "Disco: $disco"
+            sudo smartctl -H -A "$disco" | grep -E "SMART overall-health|Critical Warning|Temperature:|Temperature_Celsius|Percentage Used:|Wear_Leveling_Count|Media_Wearout_Indicator|Reallocated_Sector_Ct|Data Units Written:" || true
+            echo ""
+        fi
+    done
+else
+    echo "Nota: Instala 'smartmontools' (sudo pacman -S smartmontools) para ver a saúde dos discos."
+fi
+
+if command -v sbctl &> /dev/null && [ -d /var/lib/sbctl/keys ]; then
     printf "\n--- Estado Secure Boot ---\n"
     FICHEIROS_SB=("/boot/efi/EFI/Arch/grubx64.efi" "/boot/vmlinuz-linux")
 
