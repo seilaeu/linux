@@ -1,8 +1,6 @@
 #!/bin/bash
 set -e
 
-LOG_FILE="/tmp/arch-install.log"
-
 pausa() {
     printf "\n"
     read -r -p "Pressione [Enter] para continuar..."
@@ -34,12 +32,6 @@ genfstab -U /mnt > /mnt/etc/fstab
 printf "\n--- Verifica o /etc/fstab (guarda e sai do nano para continuar) ---\n"
 pausa
 nano /mnt/etc/fstab
-
-# Transferir log acumulado para o novo sistema antes de entrar no chroot
-mkdir -p /mnt/var/log
-if [ -f "$LOG_FILE" ]; then
-    cp "$LOG_FILE" /mnt/var/log/arch-install.log
-fi
 
 # Copiar scripts seguintes para /mnt/root antes de entrar no chroot
 DIR_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

@@ -20,32 +20,23 @@ definir_password() {
     done
 }
 
-# Fase 3A: Leitura de utilizador e palavras-passe (fora do registo por segurança)
-if [ -z "$ARCH_CHROOT_LOGGED" ]; then
-    read -r -p "Nome do novo utilizador [padrão: seilaeu]: " INPUT_USER
-    UTILIZADOR=${INPUT_USER:-seilaeu}
+read -r -p "Nome do novo utilizador [padrão: seilaeu]: " INPUT_USER
+UTILIZADOR=${INPUT_USER:-seilaeu}
 
-    printf "\n--- A configurar Sudo e Utilizadores ---\n"
-    echo "%wheel ALL=(ALL:ALL) ALL" > /etc/sudoers.d/wheel
-    chmod 440 /etc/sudoers.d/wheel
-    visudo -c
+echo "=== FASE 3 (CHROOT - UTILIZADOR: $UTILIZADOR): $(date) ==="
 
-    definir_password "root"
+printf "\n--- A configurar Sudo e Utilizadores ---\n"
+echo "%wheel ALL=(ALL:ALL) ALL" > /etc/sudoers.d/wheel
+chmod 440 /etc/sudoers.d/wheel
+visudo -c
 
-    if ! id "$UTILIZADOR" &>/dev/null; then
-        useradd -m -U -G wheel -s /bin/bash "$UTILIZADOR"
-    fi
-    definir_password "$UTILIZADOR"
+definir_password "root"
 
-    mkdir -p /var/log
-    echo "=== FASE 3 (CHROOT - UTILIZADOR: $UTILIZADOR): $(date) ===" >> /var/log/arch-install.log
-
-    export ARCH_CHROOT_LOGGED=1
-    export UTILIZADOR
-    exec script -q -f -a -c "$(printf '%q' "$0")" /var/log/arch-install.log
+if ! id "$UTILIZADOR" &>/dev/null; then
+    useradd -m -U -G wheel -s /bin/bash "$UTILIZADOR"
 fi
+definir_password "$UTILIZADOR"
 
-# Fase 3B: Restante configuração (com registo em pseudo-terminal)
 printf "\n--- A configurar Fuso Horário, Locale e Teclado ---\n"
 ln -sfv /usr/share/zoneinfo/Europe/Lisbon /etc/localtime
 hwclock --systohc

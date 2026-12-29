@@ -36,6 +36,7 @@ script -q -f -a -c "$DIR_SCRIPTS/02-base.sh" "$LOG_FILE"
 
 printf "\n=== A finalizar registo e a limpar scripts temporários de /mnt/root ===\n"
 if [ -d /mnt/var/log ]; then
+    cp "$LOG_FILE" /mnt/var/log/arch-install.log
     echo "=== FIM DA FASE LIVE/CHROOT: $(date) ===" >> /mnt/var/log/arch-install.log
 fi
 rm -f /mnt/root/03-sistema.sh /mnt/root/04-desktop.sh
