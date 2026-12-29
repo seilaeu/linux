@@ -11,7 +11,7 @@ Scripts pessoais para instalação completa e limpa do **Arch Linux** (UEFI + GR
 ## Estrutura dos Scripts
 * **`00-instalar.sh`**: Script mestre que valida os ficheiros, inicia o registo (*log*), executa as fases 1 e 2 e limpa os ficheiros temporários no final.
 * **`01-preparar.sh`**: Verificação de rede, particionamento opcional (`fdisk`), formatação (`ext4` ou `btrfs`) e montagem das partições.
-* **`02-base.sh`**: Otimização de *mirrors* (`reflector`), instalação do sistema base (`pacstrap`), geração do `fstab`, cópia dos scripts e do *log* para `/mnt` e entrada no `arch-chroot`.
+* **`02-base.sh`**: Otimização de *mirrors* (`reflector`), instalação do sistema base (`pacstrap`), geração do `fstab`, cópia dos scripts e do *log* para `/mnt` e execução automática do `03-sistema.sh` dentro do `arch-chroot`.
 * **`03-sistema.sh`**: Configuração de utilizador, palavras-passe, fuso horário, *locale* PT-PT, ZRAM, `sudo`, GRUB, chaves `sbctl` e cópia do script pós-instalação para `/home`.
 * **`04-desktop.sh`**: Instalação do `yay`, KDE Plasma 6, `plasma-login-manager`, aceleração gráfica AMD/PipeWire, aplicações e firewall (`ufw`).
 
@@ -33,24 +33,14 @@ chmod +x *.sh
 ./00-instalar.sh
 ```
 
-> **Nota:** O `00-instalar.sh` executa automaticamente o `01-preparar.sh` (onde podes abrir o `fdisk` se ainda não tiveres criado as partições) e o `02-base.sh`, copiando os scripts seguintes para `/mnt/root` e entrando no `arch-chroot`.
+> **Nota:** O `00-instalar.sh` executa automaticamente o `01-preparar.sh` (onde podes abrir o `fdisk` se ainda não tiveres criado as partições) e o `02-base.sh`, entrando no `arch-chroot` para correr o `03-sistema.sh`.
 
 ---
 
-### 2. Dentro do `arch-chroot`
-Já na pasta `/root`, basta executar o **Script 3**:
+### 2. Conclusão da Fase Live / Chroot
+O `03-sistema.sh` corre automaticamente dentro do `arch-chroot` e prepara o `04-desktop.sh` na pasta pessoal do novo utilizador (`/home/<utilizador>`). 
 
-```bash
-./03-sistema.sh
-```
-
-O script prepara automaticamente o `04-desktop.sh` na pasta pessoal do novo utilizador (`/home/<utilizador>`). Quando terminar, sai do `chroot`:
-
-```bash
-exit
-```
-
-Ao saíres do `chroot`, o `00-instalar.sh` finaliza o registo e limpa automaticamente os scripts temporários de `/mnt/root`. Desmonta as partições e reinicia:
+Assim que terminar, sai automaticamente do `chroot` e o `00-instalar.sh` finaliza o registo e limpa os scripts temporários de `/mnt/root`. Desmonta as partições e reinicia:
 
 ```bash
 umount -R /mnt

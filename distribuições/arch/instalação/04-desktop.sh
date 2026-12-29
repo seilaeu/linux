@@ -19,8 +19,12 @@ if [ "$1" != "--logged" ]; then
     sudo chown "$USER:$USER" "$LOG_FILE"
     echo "=== FASE 4 (DESKTOP): $(date) ===" >> "$LOG_FILE"
     SCRIPT_PATH="$(readlink -f "$0")"
-    exec script -q -f -a -c "$SCRIPT_PATH --logged" "$LOG_FILE"
+    exec script -q -f -a -c "$(printf '%q' "$SCRIPT_PATH") --logged" "$LOG_FILE"
 fi
+
+# Manter a sessão sudo ativa durante todo o script
+sudo -v
+while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
 
 printf "\n=== 1/6: Ferramentas de Compilação e YAY (AUR) ===\n"
 sudo pacman -Syu base-devel git --needed

@@ -1,5 +1,10 @@
 #!/bin/bash
 
+pausa() {
+    printf "\n"
+    read -r -p "Pressione [Enter] para continuar..."
+}
+
 # Evita correr como root por causa do yay
 if [ "$EUID" -eq 0 ]; then
     echo "ERRO: Executa este script como utilizador normal (não como root)."
@@ -18,6 +23,8 @@ else
     echo "Mirrors atualizados recentemente (< 7 dias). A saltar."
 fi
 
+pausa
+
 printf "\n=== 2/7: Notícias do Arch Linux ===\n"
 NOTICIAS=$(yay -Pw 2>/dev/null)
 if [ -n "$NOTICIAS" ]; then
@@ -28,12 +35,16 @@ else
     echo "Sem notícias novas."
 fi
 
+pausa
+
 printf "\n=== 3/7: Atualizar Sistema (Oficial + AUR) ===\n"
 if ! sudo pacman -Syu; then
     echo "[ERRO] A atualização do pacman falhou. A abortar para segurança do sistema."
     exit 1
 fi
 yay -Sua
+
+pausa
 
 printf "\n=== 4/7: Remover Pacotes Órfãos ===\n"
 if [ -n "$(pacman -Qqtd)" ]; then
@@ -44,14 +55,20 @@ else
     echo "Sem pacotes órfãos."
 fi
 
+pausa
+
 printf "\n=== 5/7: Limpeza de Cache (mantém últimas 3 versões) ===\n"
 sudo paccache -rk 3
 sudo paccache -ruk 0
 yay -Sc --aur --noconfirm
 
+pausa
+
 printf "\n=== 6/7: Links Simbólicos Partidos e Ficheiros .pacnew ===\n"
-sudo find / \( -path '/dev' -o -path '/mnt' -o -path '/proc' -o -path '/run' -o -path '/sys' -o -path '/tmp' -o -path '/var/tmp' -o -path "$HOME/.config/mozilla/firefox/*.default-release/lock" -o -path "$HOME/.mozilla/firefox/*.default-release/lock" \) -prune -o -xtype l -print 2>/dev/null
+sudo find / \( -path '/dev' -o -path '/mnt' -o -path '/proc' -o -path '/run' -o -path '/sys' -o -path '/tmp' -o -path '/var/tmp' -o -path "$HOME/.config/mozilla/firefox/*.default-release/lock" -o -path "$HOME/.mozilla/firefox/*.default-release/lock" \) -prune -o -xtype l -print
 pacdiff -o || true
+
+pausa
 
 printf "\n=== 7/7: Serviços, Erros, Saúde SMART, Secure Boot e Kernel ===\n"
 systemctl --failed
@@ -80,7 +97,7 @@ if command -v sbctl &> /dev/null && [ -d /var/lib/sbctl/keys ]; then
         elif sudo sbctl verify "$ficheiro" 2>&1 | grep -q "is signed"; then
             echo "[OK] Assinado: $ficheiro"
         else
-            echo "[AVISO CRÍTICO] NÃO ASSINADO: $ficheiro — Corre 'sudo sbctl sign -s $ficheiro' antes de reiniciar!"
+            echo "[AVISO CRÍTICO] Ficheiro não assinado: $ficheiro — Corre 'sudo sbctl sign -s $ficheiro' antes de reiniciar!"
         fi
     done
 fi

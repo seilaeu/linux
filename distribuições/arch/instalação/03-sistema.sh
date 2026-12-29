@@ -42,7 +42,7 @@ if [ -z "$ARCH_CHROOT_LOGGED" ]; then
 
     export ARCH_CHROOT_LOGGED=1
     export UTILIZADOR
-    exec script -q -f -a -c "$0" /var/log/arch-install.log
+    exec script -q -f -a -c "$(printf '%q' "$0")" /var/log/arch-install.log
 fi
 
 # Fase 3B: Restante configuração (com registo em pseudo-terminal)
@@ -116,7 +116,7 @@ if [ "$CONFIG_SB" = "sim" ]; then
 
     printf "\n--- Verificação das assinaturas Secure Boot ---\n"
     sbctl list-files || true
-    sbctl verify || true
+    sbctl verify | grep "is signed" || true
     pausa
 else
     echo "Configuração do Secure Boot ignorada pelo utilizador."
@@ -130,4 +130,4 @@ if [ -f /root/04-desktop.sh ]; then
     echo "04-desktop.sh copiado para /home/$UTILIZADOR/."
 fi
 
-printf "\nConfiguração concluída para $UTILIZADOR! Podes sair do chroot (exit) e reiniciar.\n"
+printf "\nConfiguração do chroot concluída para $UTILIZADOR! A regressar ao ambiente Live...\n"

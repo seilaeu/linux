@@ -46,6 +46,7 @@ DIR_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cp "$DIR_SCRIPTS/03-sistema.sh" "$DIR_SCRIPTS/04-desktop.sh" /mnt/root/
 chmod +x /mnt/root/03-sistema.sh /mnt/root/04-desktop.sh
 
-printf "\n--- A entrar no chroot (corre ./03-sistema.sh) ---\n"
+printf "\n--- A entrar no chroot para executar o 03-sistema.sh ---\n"
 pausa
-arch-chroot /mnt /bin/bash
+
+arch-chroot /mnt /root/03-sistema.sh
