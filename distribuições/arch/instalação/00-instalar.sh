@@ -27,12 +27,12 @@ chmod +x "$DIR_SCRIPTS"/*.sh
 printf "\n======================================================\n"
 printf "FASE 1: Preparação do Disco e Partições (01-preparar.sh)\n"
 printf "======================================================\n"
-"$DIR_SCRIPTS/01-preparar.sh"
+script -q -f -a -c "$DIR_SCRIPTS/01-preparar.sh" "$LOG_FILE"
 
 printf "\n======================================================\n"
 printf "FASE 2: Instalação do Sistema Base (02-base.sh)\n"
 printf "======================================================\n"
-"$DIR_SCRIPTS/02-base.sh"
+script -q -f -a -c "$DIR_SCRIPTS/02-base.sh" "$LOG_FILE"
 
 printf "\n=== A finalizar registo e a limpar scripts temporários de /mnt/root ===\n"
 if [ -d /mnt/var/log ]; then

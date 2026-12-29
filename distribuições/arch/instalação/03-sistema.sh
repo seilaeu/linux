@@ -8,35 +8,52 @@ pausa() {
     read -p "Pressione [Enter] para continuar..."
 }
 
-read -p "Nome do novo utilizador [padrão: seilaeu]: " INPUT_USER
-UTILIZADOR=${INPUT_USER:-seilaeu}
+# Fase 3A: Leitura de utilizador e palavras-passe (fora do registo por segurança)
+if [ -z "$ARCH_CHROOT_LOGGED" ]; then
+    read -p "Nome do novo utilizador [padrão: seilaeu]: " INPUT_USER
+    UTILIZADOR=${INPUT_USER:-seilaeu}
 
-while true; do
-    echo -n "Define a palavra-passe para o ROOT: "
-    read -s PASS_ROOT; echo ""
-    echo -n "Confirma a palavra-passe para o ROOT: "
-    read -s PASS_ROOT_CONFIRM; echo ""
-    [ -n "$PASS_ROOT" ] && [ "$PASS_ROOT" = "$PASS_ROOT_CONFIRM" ] && break
-    echo "As palavras-passe não coincidem ou estão vazias."
-done
+    while true; do
+        echo -n "Define a palavra-passe para o ROOT: "
+        read -s PASS_ROOT; echo ""
+        echo -n "Confirma a palavra-passe para o ROOT: "
+        read -s PASS_ROOT_CONFIRM; echo ""
+        [ -n "$PASS_ROOT" ] && [ "$PASS_ROOT" = "$PASS_ROOT_CONFIRM" ] && break
+        echo "As palavras-passe não coincidem ou estão vazias."
+    done
 
-while true; do
-    echo -n "Define a palavra-passe para $UTILIZADOR: "
-    read -s PASS_USER; echo ""
-    echo -n "Confirma a palavra-passe para $UTILIZADOR: "
-    read -s PASS_USER_CONFIRM; echo ""
-    [ -n "$PASS_USER" ] && [ "$PASS_USER" = "$PASS_USER_CONFIRM" ] && break
-    echo "As palavras-passe não coincidem ou estão vazias."
-done
+    while true; do
+        echo -n "Define a palavra-passe para $UTILIZADOR: "
+        read -s PASS_USER; echo ""
+        echo -n "Confirma a palavra-passe para $UTILIZADOR: "
+        read -s PASS_USER_CONFIRM; echo ""
+        [ -n "$PASS_USER" ] && [ "$PASS_USER" = "$PASS_USER_CONFIRM" ] && break
+        echo "As palavras-passe não coincidem ou estão vazias."
+    done
 
-unset PASS_ROOT_CONFIRM PASS_USER_CONFIRM
+    unset PASS_ROOT_CONFIRM PASS_USER_CONFIRM
 
-# Iniciar registo após leitura das passwords (para nunca gravar passwords no log)
-LOG_FILE="/var/log/arch-install.log"
-mkdir -p /var/log
-echo "=== FASE 3 (CHROOT - UTILIZADOR: $UTILIZADOR): $(date) ===" >> "$LOG_FILE"
-exec > >(tee -a "$LOG_FILE") 2>&1
+    printf "\n--- A configurar Sudo e Utilizadores ---\n"
+    echo "%wheel ALL=(ALL:ALL) ALL" > /etc/sudoers.d/wheel
+    chmod 440 /etc/sudoers.d/wheel
+    visudo -c
 
+    printf '%s:%s\n' "root" "$PASS_ROOT" | chpasswd
+    if ! id "$UTILIZADOR" &>/dev/null; then
+        useradd -m -U -G wheel -s /bin/bash "$UTILIZADOR"
+    fi
+    printf '%s:%s\n' "$UTILIZADOR" "$PASS_USER" | chpasswd
+    unset PASS_ROOT PASS_USER
+
+    mkdir -p /var/log
+    echo "=== FASE 3 (CHROOT - UTILIZADOR: $UTILIZADOR): $(date) ===" >> /var/log/arch-install.log
+
+    export ARCH_CHROOT_LOGGED=1
+    export UTILIZADOR
+    exec script -q -f -a -c "$0" /var/log/arch-install.log
+fi
+
+# Fase 3B: Restante configuração (com registo em pseudo-terminal)
 printf "\n--- A configurar Fuso Horário, Locale e Teclado ---\n"
 ln -sfv /usr/share/zoneinfo/Europe/Lisbon /etc/localtime
 hwclock --systohc
@@ -71,19 +88,6 @@ swap-priority = 100
 EOF
 pausa
 
-printf "\n--- A configurar Sudo e Utilizadores ---\n"
-echo "%wheel ALL=(ALL:ALL) ALL" > /etc/sudoers.d/wheel
-chmod 440 /etc/sudoers.d/wheel
-visudo -c
-
-printf '%s:%s\n' "root" "$PASS_ROOT" | chpasswd
-if ! id "$UTILIZADOR" &>/dev/null; then
-    useradd -m -U -G wheel -s /bin/bash "$UTILIZADOR"
-fi
-printf '%s:%s\n' "$UTILIZADOR" "$PASS_USER" | chpasswd
-unset PASS_ROOT PASS_USER
-pausa
-
 if [ ! -f /sys/firmware/efi/fw_platform_size ]; then
     echo "ERRO: O sistema não arrancou em modo UEFI!"
     exit 1
@@ -106,20 +110,25 @@ grub-install --target=x86_64-efi --efi-directory=/boot/efi --boot-directory=/boo
 grub-mkconfig -o /boot/grub/grub.cfg
 pausa
 
-printf "\n--- A configurar Secure Boot (sbctl) ---\n"
-sbctl status || true
-if [ ! -d /var/lib/sbctl/keys ]; then
-    sbctl create-keys || true
-fi
-sbctl enroll-keys -m -f || echo "AVISO: Não foi possível registar chaves (verifica se a BIOS está em Setup Mode)."
-sbctl sign -s /boot/efi/EFI/Arch/grubx64.efi || true
-sbctl sign -s /boot/vmlinuz-linux || true
-sbctl sign-all || true
+printf "\n--- Configuração do Secure Boot (sbctl) ---\n"
+read -p "Queres configurar e assinar o Secure Boot agora? (sim/nao): " CONFIG_SB
+if [ "$CONFIG_SB" = "sim" ]; then
+    sbctl status || true
+    if [ ! -d /var/lib/sbctl/keys ]; then
+        sbctl create-keys || true
+    fi
+    sbctl enroll-keys -m -f || echo "AVISO: Não foi possível registar chaves (verifica se a BIOS está em Setup Mode)."
+    sbctl sign -s /boot/efi/EFI/Arch/grubx64.efi || true
+    sbctl sign -s /boot/vmlinuz-linux || true
+    sbctl sign-all || true
 
-printf "\n--- Verificação das assinaturas Secure Boot ---\n"
-sbctl list-files || true
-sbctl verify || true
-pausa
+    printf "\n--- Verificação das assinaturas Secure Boot ---\n"
+    sbctl list-files || true
+    sbctl verify || true
+    pausa
+else
+    echo "Configuração do Secure Boot ignorada pelo utilizador."
+fi
 
 printf "\n--- A preparar script pós-instalação para $UTILIZADOR ---\n"
 if [ -f /root/04-desktop.sh ]; then

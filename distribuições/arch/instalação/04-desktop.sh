@@ -6,15 +6,19 @@ pausa() {
     read -p "Pressione [Enter] para continuar..."
 }
 
-# Evitar correr como root (o makepkg e o yay exigem utilizador normal)
+# Evitar correr diretamente como root
 if [ "$EUID" -eq 0 ]; then
     echo "ERRO: Executa este script como o teu utilizador normal (não como root)."
     exit 1
 fi
 
-LOG_FILE="/var/log/arch-install.log"
-echo "=== FASE 4 (DESKTOP): $(date) ===" | sudo tee -a "$LOG_FILE" > /dev/null
-exec > >(sudo tee -a "$LOG_FILE") 2>&1
+# Ativar registo em pseudo-terminal (mantendo a execução como o utilizador normal)
+if [ -z "$ARCH_DESKTOP_LOGGED" ]; then
+    LOG_FILE="/var/log/arch-install.log"
+    echo "=== FASE 4 (DESKTOP): $(date) ===" | sudo tee -a "$LOG_FILE" > /dev/null
+    SCRIPT_PATH="$(readlink -f "$0")"
+    exec sudo ARCH_DESKTOP_LOGGED=1 script -q -f -a -c "sudo -u $USER $SCRIPT_PATH" "$LOG_FILE"
+fi
 
 printf "\n=== 1/6: Ferramentas de Compilação e YAY (AUR) ===\n"
 sudo pacman -Syu base-devel git --needed
