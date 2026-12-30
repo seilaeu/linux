@@ -90,6 +90,8 @@ fi
 
 if command -v sbctl &> /dev/null && [ -d /var/lib/sbctl/keys ]; then
     printf "\n--- Estado Secure Boot ---\n"
+    sudo sbctl status
+    printf "\n"
     FICHEIROS_SB=("/boot/efi/EFI/Arch/grubx64.efi" "/boot/vmlinuz-linux")
 
     for ficheiro in "${FICHEIROS_SB[@]}"; do
