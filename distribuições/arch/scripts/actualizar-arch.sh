@@ -1,26 +1,27 @@
 #!/bin/bash
+set -u # Evita o uso de variáveis não definidas
 
 pausa() {
     printf "\n"
     read -r -p "Pressione [Enter] para continuar..."
 }
 
-# Evita correr como root por causa do yay
+# 1. Evita correr como root por causa do yay
 if [ "$EUID" -eq 0 ]; then
     echo "ERRO: Executa este script como utilizador normal (não como root)."
     exit 1
 fi
 
-printf "\n=== 1/7: Verificar Mirrors (atualiza se tiverem mais de 7 dias) ===\n"
-if [ ! -f /etc/pacman.d/mirrorlist ] || [ -n "$(find /etc/pacman.d/mirrorlist -mtime +7 2>/dev/null)" ]; then
-    echo "A atualizar lista de mirrors..."
-    sudo cp /etc/pacman.d/mirrorlist /etc/pacman.d/mirrorlist.bak
-    if ! sudo reflector --verbose --country Portugal,Spain,France -p https --age 12 --latest 10 --sort rate --save /etc/pacman.d/mirrorlist; then
-        echo "Aviso: Reflector falhou. A manter mirrors anteriores."
-        sudo cp /etc/pacman.d/mirrorlist.bak /etc/pacman.d/mirrorlist
-    fi
-else
-    echo "Mirrors atualizados recentemente (< 7 dias). A saltar."
+# 2. Pede sudo logo no início e mantém a sessão ativa até o script terminar
+sudo -v || exit 1
+while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
+
+printf "\n=== 1/7: Actualizar Mirrors ===\n"
+echo "A atualizar lista de mirrors..."
+sudo cp /etc/pacman.d/mirrorlist /etc/pacman.d/mirrorlist.bak
+if ! sudo reflector --verbose --country Portugal,Spain,France,Germany -p https --age 3 --latest 10 --sort rate --save /etc/pacman.d/mirrorlist; then
+    echo "Aviso: Reflector falhou. A manter mirrors anteriores."
+    sudo cp /etc/pacman.d/mirrorlist.bak /etc/pacman.d/mirrorlist
 fi
 
 pausa
@@ -37,7 +38,7 @@ fi
 
 pausa
 
-printf "\n=== 3/7: Atualizar Sistema (Oficial + AUR) ===\n"
+printf "\n=== 3/7: Actualizar Sistema (Oficial + AUR) ===\n"
 if ! sudo pacman -Syu; then
     echo "[ERRO] A atualização do pacman falhou. A abortar para segurança do sistema."
     exit 1
@@ -49,7 +50,8 @@ pausa
 printf "\n=== 4/7: Remover Pacotes Órfãos ===\n"
 if [ -n "$(pacman -Qqtd)" ]; then
     while mapfile -t ORFAOS < <(pacman -Qqtd) && [ ${#ORFAOS[@]} -gt 0 ]; do
-        sudo pacman -Rns "${ORFAOS[@]}"
+        # O '|| break' evita loop infinito se cancelares a remoção
+        sudo pacman -Rns "${ORFAOS[@]}" || break
     done
 else
     echo "Sem pacotes órfãos."
@@ -58,9 +60,9 @@ fi
 pausa
 
 printf "\n=== 5/7: Limpeza de Cache (mantém últimas 3 versões) ===\n"
+yay -Sc --aur --noconfirm
 sudo paccache -rk 3
 sudo paccache -ruk 0
-yay -Sc --aur --noconfirm
 
 pausa
 
@@ -76,12 +78,11 @@ journalctl -p 3 -b --no-pager
 
 printf "\n--- Estado de Saúde SMART ---\n"
 if command -v smartctl &> /dev/null; then
-    for disco in /dev/nvme0n1 /dev/sda; do
-        if [ -b "$disco" ]; then
-            echo "Disco: $disco"
-            sudo smartctl -H -A "$disco" | grep -E "SMART overall-health|Critical Warning|Temperature:|Temperature_Celsius|Percentage Used:|Wear_Leveling_Count|Media_Wearout_Indicator|Reallocated_Sector_Ct|Data Units Written:" || true
-            echo ""
-        fi
+    # Ignora dispositivos removíveis (RM=="0") e dispositivos virtuais como zram ou loop
+    for disco in $(lsblk -d -n -p -o NAME,TYPE,RM | awk '$2=="disk" && $3=="0" && $1 !~ /zram|loop/ {print $1}'); do
+        echo "Disco: $disco"
+        sudo smartctl -H -A "$disco" | grep -E "SMART overall-health|Critical Warning|Temperature:|Temperature_Celsius|Percentage Used:|Wear_Leveling_Count|Media_Wearout_Indicator|Reallocated_Sector_Ct|Data Units Written:" || true
+        echo ""
     done
 else
     echo "Nota: Instala 'smartmontools' (sudo pacman -S smartmontools) para ver a saúde dos discos."
@@ -104,8 +105,8 @@ fi
 
 KERNEL_ATIVO=$(uname -r)
 if [ ! -d "/usr/lib/modules/$KERNEL_ATIVO" ]; then
-    KERNEL_DISCO=$(pacman -Q linux | awk '{print $2}')
-    printf "\n[AVISO] O kernel foi atualizado (%s -> %s). Reinicia o computador quando possível.\n" "$KERNEL_ATIVO" "$KERNEL_DISCO"
+    KERNELS_INSTALADOS=$(pacman -Q linux linux-lts linux-zen linux-hardened 2>/dev/null | tr '\n' ' ')
+    printf "\n[AVISO] O kernel foi atualizado (Ativo: %s | Instalado: %s). Reinicia o computador quando possível.\n" "$KERNEL_ATIVO" "$KERNELS_INSTALADOS"
 fi
 
 printf "\nAtualização e manutenção concluídas!\n"
