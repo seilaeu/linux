@@ -52,7 +52,7 @@ sudo systemctl enable plasmalogin.service
 pausa
 
 printf "\n=== 3/6: Aceleração Gráfica AMD (Radeon Vega) e Áudio (PipeWire) ===\n"
-sudo pacman -S mesa vulkan-radeon libva-utils mesa-utils vulkan-tools \
+sudo pacman -S mesa vulkan-radeon libva-utils mesa-utils vulkan-tools ffmpeg \
 pipewire wireplumber pipewire-pulse pulsemixer --needed
 
 # --global ativa os serviços de utilizador mesmo sem sessão gráfica/DBus ativa

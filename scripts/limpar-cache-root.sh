@@ -1,7 +1,5 @@
-#!/usr/bin/env bash
+#!/bin/bash
 
-# Verifica se a diretoria existe antes de tentar limpar
 if [ -d "/root/.cache" ]; then
-    rm -rf /root/.cache/*
-    rm -rf /root/.cache/.[!.]*
+    find /root/.cache/ -mindepth 1 -delete 2>/dev/null
 fi

@@ -76,6 +76,8 @@ printf "\n=== 7/7: Serviços, Erros, Saúde SMART, Secure Boot e Kernel ===\n"
 systemctl --failed
 journalctl -p 3 -b --no-pager
 
+pausa
+
 printf "\n--- Estado de Saúde SMART ---\n"
 if command -v smartctl &> /dev/null; then
     # Ignora dispositivos removíveis (RM=="0") e dispositivos virtuais como zram ou loop
@@ -87,6 +89,8 @@ if command -v smartctl &> /dev/null; then
 else
     echo "Nota: Instala 'smartmontools' (sudo pacman -S smartmontools) para ver a saúde dos discos."
 fi
+
+pausa
 
 if command -v sbctl &> /dev/null && [ -d /var/lib/sbctl/keys ]; then
     printf "\n--- Estado Secure Boot ---\n"
@@ -104,6 +108,8 @@ if command -v sbctl &> /dev/null && [ -d /var/lib/sbctl/keys ]; then
         fi
     done
 fi
+
+pausa
 
 KERNEL_ATIVO=$(uname -r)
 if [ ! -d "/usr/lib/modules/$KERNEL_ATIVO" ]; then
