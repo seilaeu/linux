@@ -164,30 +164,7 @@ $ grub-actualizar
 $ sudo nano /etc/sysctl.d/20-quiet-printk.conf
 kernel.printk = 3 3 3 3
 
-
-ZRAM:
-
-$ ediroot /etc/modules-load.d/zram.conf
-zram
-
-$ ediroot /etc/udev/rules.d/99-zram.rules
-ACTION=="add", KERNEL=="zram0", ATTR{initstate}=="0", ATTR{comp_algorithm}="zstd", ATTR{disksize}="8G", TAG+="systemd"
-
-$ ediroot /etc/fstab
-# zram
-/dev/zram0 none swap defaults,discard,pri=100,x-systemd.makefs 0 0
-
-Fonte: https://wiki.archlinux.org/title/Zram
-
-
-substituir keymap e consolefont por sd-vconsole:
-
-$ ediroot /etc/mkinitcpio.conf
-
-HOOKS=(...keyboard sd-vconsole block...)
-
-
-Limpar a cache do utilizador seilaeu no desligamento ou no reinício do sistema
+Limpar a cache do utilizador seilaeu no desligamento e no reinício do sistema
 
 $ ediroot /etc/systemd/user/limpar-cache-seilaeu.service
 
@@ -203,42 +180,22 @@ Type=oneshot
 RemainAfterExit=yes
 User=seilaeu
 Group=seilaeu
-ExecStop=/bin/bash /mnt/dados/linux/script
+ExecStop=/bin/bash /mnt/dados/linux/scripts/limpar-cache-seilaeu.sh
 
 [Install]
 WantedBy=multi-user.target
-
-
-$ sudo systemctl daemon-reload
-$ systemctl --user enable limpar-cache-seilaeu.service
-
-$ nano /mnt/dados/linux/scripts/limpar-cache-seilaeu.sh
-
-#!/bin/bash
-
-# Limpar cache (incluindo ficheiros ocultos, mantendo a pasta principal)
-find /home/seilaeu/.cache/ -mindepth 1 -delete 2>/dev/null
-
-# Limpar o lixo do utilizador
-find /home/seilaeu/.local/share/Trash/ -mindepth 1 -delete 2>/dev/null
-
-# Limpar o lixo da partição de dados (se existir)
-rm -rf /mnt/dados/.Trash-* 2>/dev/null
 
 $ sudo systemctl daemon-reload
 $ sudo systemctl enable --now limpar-cache-seilaeu.service
 
 
-Limpar a cache do utilizador root no desligamento e no reinício do sistema
+Limpar a cache do utilizador root ao desligar/reiniciar
 
 $ ediroot /etc/systemd/system/limpar-cache-root.service
 
 [Unit]
-Description=Limpar a cache do utilizador root antes de desmontar /mnt/dados
-DefaultDependencies=no
-Requires=mnt-dados.mount
-After=mnt-dados.mount
-Before=shutdown.target reboot.target halt.target poweroff.target
+Description=Limpar cache do utilizador root no desligamento ou reinicio
+RequiresMountsFor=/mnt/dados
 
 [Service]
 Type=oneshot
@@ -249,18 +206,8 @@ ExecStop=/bin/bash /mnt/dados/linux/scripts/limpar-cache-root.sh
 [Install]
 WantedBy=multi-user.target
 
-#!/usr/bin/env bash
-
-# Verifica se a diretoria existe antes de tentar limpar
-if [ -d "/root/.cache" ]; then
-    rm -rf /root/.cache/*
-    rm -rf /root/.cache/.[!.]*
-fi
-
 $ sudo systemctl daemon-reload
 $ sudo systemctl enable limpar-cache-root.service
-
-$ nano /mnt/dados/linux/scripts/limpar-cache-root.sh
 
 
 Portal kde nas aplicações gtk, como por exemplo firefox:
