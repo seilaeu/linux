@@ -55,15 +55,6 @@ Definir a bash como a shell a ser utilizada:
 SHELL=/bin/bash
 
 
-Criar cópia de segurança com o comando tar:
-
-$ tar cjvf linux-`date +"%y.%m.%d"`.tar.bz2 --exclude={ficheiro,directoria} /media/dados/linux
-
-Testar a integridade do arquivo compactado:
-
-$ bzip2 -tv linux-*.tar.bz2
-
-
 Montar uma imagem iso:
 
 # mount -o loop nome_da_imagem.iso /media/loop
@@ -94,9 +85,6 @@ $ sudo e2fsck -f /dev/sdaY
 $ sudo resize2fs /dev/sdaY
 
 => Gerar um novo uuid para a partição de destino
-
-Debian
-$ sudo tune2fs -U $(uuid) /dev/sdaY
 
 Arch
 $ sudo tune2fs -u $(uuidgen) /dev/sdaY
