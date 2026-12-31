@@ -19,7 +19,7 @@ if [ "$1" != "--logged" ]; then
     sudo chown "$USER:$USER" "$LOG_FILE"
     echo "=== FASE 4 (DESKTOP): $(date) ===" >> "$LOG_FILE"
     SCRIPT_PATH="$(readlink -f "$0")"
-    exec script -q -f -a -c "$(printf '%q' "$SCRIPT_PATH") --logged" "$LOG_FILE"
+    exec script -e -q -f -a -c "$(printf '%q' "$SCRIPT_PATH") --logged" "$LOG_FILE"
 fi
 
 # Manter a sessão sudo ativa durante todo o script
@@ -47,7 +47,7 @@ plasma-systemmonitor kdeplasma-addons kalarm kinfocenter kompare kamoso plasma-n
 libappindicator-gtk3 audiocd-kio plasma-browser-integration kscreen --needed
 
 # Garantir teclado PT-PT no plasma-login-manager
-sudo localectl set-x11-keymap pt
+sudo localectl set-x11-keymap pt pc105
 sudo systemctl enable plasmalogin.service
 pausa
 

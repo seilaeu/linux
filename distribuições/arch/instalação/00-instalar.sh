@@ -27,12 +27,12 @@ chmod +x "$DIR_SCRIPTS"/*.sh
 printf "\n======================================================\n"
 printf "FASE 1: Preparação do Disco e Partições (01-preparar.sh)\n"
 printf "======================================================\n"
-script -q -f -a -c "$DIR_SCRIPTS/01-preparar.sh" "$LOG_FILE"
+script -e -q -f -a -c "$(printf '%q' "$DIR_SCRIPTS/01-preparar.sh")" "$LOG_FILE"
 
 printf "\n======================================================\n"
 printf "FASE 2: Instalação do Sistema Base (02-base.sh)\n"
 printf "======================================================\n"
-script -q -f -a -c "$DIR_SCRIPTS/02-base.sh" "$LOG_FILE"
+script -e -q -f -a -c "$(printf '%q' "$DIR_SCRIPTS/02-base.sh")" "$LOG_FILE"
 
 printf "\n=== A finalizar registo e a limpar scripts temporários de /mnt/root ===\n"
 if [ -d /mnt/var/log ]; then
@@ -40,4 +40,5 @@ if [ -d /mnt/var/log ]; then
     echo "=== FIM DA FASE LIVE/CHROOT: $(date) ===" >> /mnt/var/log/arch-install.log
 fi
 rm -f /mnt/root/03-sistema.sh /mnt/root/04-desktop.sh
-echo "Limpeza concluída. Já podes desmontar (/mnt) e reiniciar com: reboot"
+umount -R /mnt
+echo "Limpeza e desmontagem concluídas. Já podes reiniciar com: reboot"

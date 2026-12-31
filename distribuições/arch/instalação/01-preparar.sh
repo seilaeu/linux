@@ -16,7 +16,8 @@ printf "\n--- Modo de Arranque ---\n"
 if [ -f /sys/firmware/efi/fw_platform_size ] && [ "$(cat /sys/firmware/efi/fw_platform_size)" = "64" ]; then
     echo "Modo UEFI (64-bit) detetado."
 else
-    echo "Modo UEFI não detetado (arranque em modo BIOS/Legacy ou 32-bit)."
+    echo "Erro: Modo UEFI 64-bit não detetado. Reinicia a pen em modo UEFI antes de continuar."
+    exit 1
 fi
 pausa
 
@@ -104,6 +105,9 @@ fi
 read -r -p "Formatar $PART_EFI em FAT32? (sim/nao): " FORMAT_EFI
 if [ "$FORMAT_EFI" = "sim" ]; then
     mkfs.fat -F32 -n EFI "$PART_EFI"
+elif [ "$(lsblk -no FSTYPE "$PART_EFI")" != "vfat" ]; then
+    echo "Erro: A partição $PART_EFI não está formatada em FAT32 (vfat)."
+    exit 1
 fi
 
 mount --mkdir "$PART_EFI" /mnt/boot/efi

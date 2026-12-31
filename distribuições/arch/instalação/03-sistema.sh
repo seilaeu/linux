@@ -98,12 +98,12 @@ read -r -p "Queres configurar e assinar o Secure Boot agora? (sim/nao): " CONFIG
 if [ "$CONFIG_SB" = "sim" ]; then
     sbctl status || true
     if [ ! -d /var/lib/sbctl/keys ]; then
-        sbctl create-keys || true
+        sbctl create-keys
     fi
-    sbctl enroll-keys -m -f || echo "AVISO: Não foi possível registar chaves (verifica se a BIOS está em Setup Mode)."
-    sbctl sign -s /boot/efi/EFI/Arch/grubx64.efi || true
-    sbctl sign -s /boot/vmlinuz-linux || true
+    sbctl sign -s /boot/efi/EFI/Arch/grubx64.efi
+    sbctl sign -s /boot/vmlinuz-linux
     sbctl sign-all || true
+    sbctl enroll-keys -m -f || echo "AVISO: Não foi possível registar chaves (verifica se a BIOS está em Setup Mode)."
 
     printf "\n--- Verificação das assinaturas Secure Boot ---\n"
     sbctl list-files || true
@@ -115,10 +115,10 @@ fi
 
 printf "\n--- A preparar script pós-instalação para $UTILIZADOR ---\n"
 if [ -f /root/04-desktop.sh ]; then
-    cp /root/04-desktop.sh "/home/$UTILIZADOR/"
+    mv /root/04-desktop.sh "/home/$UTILIZADOR/"
     chown "$UTILIZADOR:$UTILIZADOR" "/home/$UTILIZADOR/04-desktop.sh"
     chmod +x "/home/$UTILIZADOR/04-desktop.sh"
-    echo "04-desktop.sh copiado para /home/$UTILIZADOR/."
+    echo "04-desktop.sh movido para /home/$UTILIZADOR/."
 fi
 
 printf "\nConfiguração do chroot concluída para $UTILIZADOR! A regressar ao ambiente Live...\n"

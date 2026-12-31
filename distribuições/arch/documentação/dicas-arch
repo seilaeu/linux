@@ -27,11 +27,11 @@ $ sudo bash -c "echo QML_DISABLE_DISTANCEFIELD=1 >> /etc/environment"
 
 Impedir a demora do arranque por causa do teclado mars gaming:
 
-$ sudo nano /etc/default/grub
+$ sudo tee /etc/udev/rules.d/99-ignore-keyboard-if1.rules << 'EOF' > /dev/null
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="2a7a", ATTR{idProduct}=="9027", ATTR{bInterfaceNumber}=="01", ATTR{authorized}="0"
+EOF
 
-adicionar a linha "usbhid.quirks=0x2a7a:0x9027:0x00000028" em GRUB_CMDLINE_LINUX_DEFAULT
-
-$ sudo grub-mkconfig -o /boot/grub/grub.cfg
+$ sudo mkinitcpio -P
 
 Criar cópia de segurança do sistema com o comando tar:
 

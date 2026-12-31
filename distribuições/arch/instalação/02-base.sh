@@ -15,26 +15,31 @@ if ! mountpoint -q /mnt || ! mountpoint -q /mnt/boot/efi; then
 fi
 
 printf "\n--- A otimizar mirrors ---\n"
-cp /etc/pacman.d/mirrorlist /etc/pacman.d/mirrorlist.bak
-if ! reflector --verbose --country Portugal,Spain,France --latest 10 --protocol https --sort rate --save /etc/pacman.d/mirrorlist; then
+cp -n /etc/pacman.d/mirrorlist /etc/pacman.d/mirrorlist.bak
+if ! reflector --verbose --country Portugal,Spain,France,Germany --age 3 --latest 10 --protocol https --sort rate --save /etc/pacman.d/mirrorlist; then
     echo "Aviso: O reflector falhou. A restaurar a lista de mirrors original..."
     cp /etc/pacman.d/mirrorlist.bak /etc/pacman.d/mirrorlist
 fi
 pausa
 
 printf "\n--- A instalar o sistema base ---\n"
-pacstrap -Ki /mnt base linux linux-firmware-amdgpu linux-firmware-realtek amd-ucode btrfs-progs sudo nano
+pacstrap -K /mnt base linux linux-firmware amd-ucode btrfs-progs sudo nano
 pausa
 
 printf "\n--- A gerar /etc/fstab ---\n"
 genfstab -U /mnt > /mnt/etc/fstab
 
-printf "\n--- Verifica o /etc/fstab (guarda e sai do nano para continuar) ---\n"
+printf "\n--- Verifica o /etc/fstab (guarda e sai do nano para continuar). ---\n"
 pausa
 nano /mnt/etc/fstab
 
 # Copiar scripts seguintes para /mnt/root antes de entrar no chroot
 DIR_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ ! -f "$DIR_SCRIPTS/03-sistema.sh" ] || [ ! -f "$DIR_SCRIPTS/04-desktop.sh" ]; then
+    echo "Erro: 03-sistema.sh ou 04-desktop.sh não encontrados em $DIR_SCRIPTS."
+    exit 1
+fi
+
 cp "$DIR_SCRIPTS/03-sistema.sh" "$DIR_SCRIPTS/04-desktop.sh" /mnt/root/
 chmod +x /mnt/root/03-sistema.sh /mnt/root/04-desktop.sh
 
@@ -42,3 +47,4 @@ printf "\n--- A entrar no chroot para executar o 03-sistema.sh ---\n"
 pausa
 
 arch-chroot /mnt /root/03-sistema.sh
+
