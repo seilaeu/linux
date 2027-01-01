@@ -1,10 +1,18 @@
 #!/bin/bash
 
-if [ -d /mnt/dados/pessoal ] && [ "$(ls -A /mnt/dados/pessoal)" ]; then
-    echo "A sincronizar /mnt/dados/pessoal com o Google Drive..."
-    rclone sync /mnt/dados/pessoal gdrive:pessoal -P
-    echo "Sincronização concluída!"
+ORIGEM="/mnt/dados/pessoal"
+DESTINO="gdrive:Pessoal"
+
+if [ -d "$ORIGEM" ] && [ "$(ls -A "$ORIGEM")" ]; then
+    echo "A sincronizar $ORIGEM com o Google Drive..."
+
+    if rclone sync "$ORIGEM" "$DESTINO" -P; then
+        echo "Sincronização concluída com sucesso!"
+    else
+        echo "Erro: A sincronização falhou." >&2
+        exit 1
+    fi
 else
-    echo "Erro: A pasta /mnt/dados/pessoal não está montada ou está vazia."
+    echo "Erro: A pasta $ORIGEM não está montada ou está vazia." >&2
     exit 1
 fi

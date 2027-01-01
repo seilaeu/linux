@@ -95,17 +95,3 @@ $ sudo systemd-analyze blame
 Ler os registos do systemd:
 journalctl
 
-
-Configurar o journal:
-
-$ sudo mv -v /etc/systemd/journald.conf /etc/systemd/journald.conf.backup && sudo bash -c 'cat > /etc/systemd/journald.conf' << 'EOF'
-
-[Journal]
-Storage=persistent
-Compress=yes
-MaxFileSec=1 day
-MaxRetentionSec=2 week
-SystemMaxUse=200M
-SystemMaxFileSize=60M
-RuntimeMaxUse=150M
-RuntimeMaxFileSize=60M

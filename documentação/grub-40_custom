@@ -51,11 +51,13 @@ menuentry "Fedora" {
        search --no-floppy --set=root --fs-uuid 51F3-D9B8
         chainloader /EFI/fedora/grubx64.efi
 }
-menuentry "Debian" {
-       insmod fat
-        insmod chain
-       search --no-floppy --set=root --fs-uuid 51F3-D9B8
-        chainloader /EFI/debian/grubx64.efi
+menuentry "Windows" {
+    insmod part_gpt
+    insmod fat
+    insmod search_fs_uuid
+    insmod chain
+    search --fs-uuid --set=root EA46-7018
+    chainloader /EFI/Microsoft/Boot/bootmgfw.efi
 }
 menuentry 'Reiniciar' {
         reboot
